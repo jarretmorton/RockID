@@ -8,6 +8,9 @@ unreliable, so instead of faking confidence, RockID returns the top candidates,
 then walks you through real physical diagnostic tests (vinegar fizz, glass
 scratch, streak, magnetism…) to narrow it down the way a geologist would.
 
+**[Open RockID →](https://jarretmorton.github.io/RockID/)** It runs in your browser,
+with your own free Gemini API key (see below).
+
 <img width="1080" height="1816" alt="image" src="https://github.com/user-attachments/assets/26192064-739a-4b68-ae7d-d3a63a2f1e49" style="width: 30%;"/>
 <br><br>
 

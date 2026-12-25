@@ -103,7 +103,7 @@ DinnerCart and Addonaut. Change it in one repo, then copy it to the other two.
 
 1. Go to <https://aistudio.google.com/> and sign in with Google.
 2. Click **Get API key → Create API key**.
-3. Copy the key (starts with `AIza…`) and paste it into RockID's setup screen.
+3. Copy the key (it starts with `AIza` or `AQ.`) and paste it into RockID's setup screen.
 
 The free tier has daily quotas that reset at midnight Pacific, and is **not
 available in the EEA, UK, or Switzerland**.

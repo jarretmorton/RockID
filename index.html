@@ -27,7 +27,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 
-  <link rel="stylesheet" href="styles.css?v=0.6.1" />
+  <link rel="stylesheet" href="styles.css?v=0.7.0" />
 </head>
 <body>
   <header class="app-header">
@@ -36,7 +36,9 @@
         #app, so the wordmark and the gear line up with the content below. -->
    <div class="header-inner">
     <div class="header-left">
-      <button id="home-btn" class="link-btn" type="button" aria-label="RockID home">
+      <!-- The icon, name and version are one button: a tap reloads the app, so a
+           new version arrives without closing it (Identify is the way home). -->
+      <button id="brand-btn" class="brand-btn" type="button" title="Reload">
         <!--
           The whole app icon — same polygons, brackets and palette as icon.svg,
           so the header mark and the icon cannot drift apart.
@@ -45,14 +47,16 @@
           edge disappears and the stone and brackets read as floating in the
           bar rather than pasted onto it. Using the token rather than a literal
           hex means it keeps matching if the header colour ever changes.
-        --><svg class="logo-mark" width="25" height="25" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect width="100" height="100" fill="var(--slate)"/><polygon points="25.30,55.90 33.88,37.70 50.52,28.08 67.16,38.48 74.70,55.12 63.52,72.80 38.30,74.10" fill="#ad5429"/><polygon points="33.88,37.70 50.52,28.08 55.20,50.44 38.56,54.60" fill="#f59d6a"/><polygon points="50.52,28.08 67.16,38.48 74.70,55.12 55.20,50.44" fill="#d96c3e"/><g stroke="var(--quartz)" stroke-width="9" fill="none"><path d="M13 30 V13 H30"/><path d="M70 13 H87 V30"/><path d="M87 70 V87 H70"/><path d="M30 87 H13 V70"/></g></svg> RockID
+        --><svg class="logo-mark" width="25" height="25" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect width="100" height="100" fill="var(--slate)"/><polygon points="25.30,55.90 33.88,37.70 50.52,28.08 67.16,38.48 74.70,55.12 63.52,72.80 38.30,74.10" fill="#ad5429"/><polygon points="33.88,37.70 50.52,28.08 55.20,50.44 38.56,54.60" fill="#f59d6a"/><polygon points="50.52,28.08 67.16,38.48 74.70,55.12 55.20,50.44" fill="#d96c3e"/><g stroke="var(--quartz)" stroke-width="9" fill="none"><path d="M13 30 V13 H30"/><path d="M70 13 H87 V30"/><path d="M87 70 V87 H70"/><path d="M30 87 H13 V70"/></g></svg> <span class="brand-name">RockID</span> <span id="app-version" class="version-tag"></span>
       </button>
-      <span id="app-version" class="version-tag"></span>
     </div>
-    <div class="header-actions">
-      <button id="library-btn" class="icon-btn" type="button" aria-label="Library">▤</button>
-      <button id="settings-btn" class="icon-btn" type="button" aria-label="Settings">⚙︎</button>
-    </div>
+    <!-- Identify (the start) first, Settings always last. Icons only on a phone,
+         icons and names from 720px. -->
+    <nav class="header-actions" aria-label="Pages">
+      <button id="home-btn" class="nav-btn" type="button" aria-label="Identify" data-page="identify"><svg class="nav-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2 20 20"/></svg><span class="nav-label">Identify</span></button>
+      <button id="library-btn" class="nav-btn" type="button" aria-label="Library" data-page="library"><svg class="nav-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 4.5v15M8.5 7.5v12M12.5 6v13.5M15.8 6.6l4 13"/></svg><span class="nav-label">Library</span></button>
+      <button id="settings-btn" class="nav-btn" type="button" aria-label="Settings" data-page="settings"><svg class="nav-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19.05 10.12 L21.28 10.50 L21.28 13.50 L19.05 13.88 L18.32 15.66 L19.62 17.50 L17.50 19.62 L15.66 18.32 L13.88 19.05 L13.50 21.28 L10.50 21.28 L10.12 19.05 L8.34 18.32 L6.50 19.62 L4.38 17.50 L5.68 15.66 L4.95 13.88 L2.72 13.50 L2.72 10.50 L4.95 10.12 L5.68 8.34 L4.38 6.50 L6.50 4.38 L8.34 5.68 L10.12 4.95 L10.50 2.72 L13.50 2.72 L13.88 4.95 L15.66 5.68 L17.50 4.38 L19.62 6.50 L18.32 8.34 Z"/><circle cx="12" cy="12" r="3.2"/></svg><span class="nav-label">Settings</span></button>
+    </nav>
    </div>
   </header>
 
@@ -215,6 +219,6 @@
 
   </main>
 
-  <script type="module" src="js/main.js?v=0.6.1"></script>
+  <script type="module" src="js/main.js?v=0.7.0"></script>
 </body>
 </html>

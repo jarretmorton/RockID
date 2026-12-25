@@ -38,7 +38,7 @@ import * as ui from './ui.js';
 const $ = (id) => document.getElementById(id);
 
 // App version — single source of truth, shown in the header. Bump on release.
-export const APP_VERSION = '0.6.1';
+export const APP_VERSION = '0.7.0';
 
 // Models discovered from Google for this key, best first, plus the two the
 // toggle cycles between. Empty until discovery runs; pickPair() falls back to
@@ -80,8 +80,16 @@ const SCREENS = [
   'screen-library-detail',
 ];
 
+// Which header button each screen belongs to; everything else is Identify.
+const PAGE_OF = { 'screen-setup': 'settings', 'screen-library': 'library', 'screen-library-detail': 'library' };
+
 function show(screenId) {
   for (const id of SCREENS) $(id).hidden = id !== screenId;
+  const page = PAGE_OF[screenId] || 'identify';
+  document.querySelectorAll('.nav-btn').forEach((b) => {
+    if (b.dataset.page === page) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
   window.scrollTo(0, 0);
 }
 
@@ -121,6 +129,8 @@ function boot() {
 // --- Header ------------------------------------------------------------------
 function wireHeader() {
   $('app-version').textContent = `v${APP_VERSION}`;
+  $('brand-btn').setAttribute('aria-label', `RockID v${APP_VERSION}. Reload`);
+  $('brand-btn').addEventListener('click', () => location.reload());
   $('home-btn').addEventListener('click', () => {
     show(MOCK_MODE || hasApiKey() ? 'screen-capture' : 'screen-setup');
   });

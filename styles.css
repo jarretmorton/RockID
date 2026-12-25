@@ -112,22 +112,8 @@ body {
   color: var(--stone); font-size: 0.9rem;
 }
 
-/* ---- Model downgrade banner ---- */
-.banner {
-  display: flex; align-items: flex-start; gap: 10px;
-  max-width: var(--maxw); margin: 0 auto; padding: 12px 16px;
-  background: #f3e4cf; color: var(--iron-deep);
-  border-bottom: 2px solid var(--sedimentary); font-size: 0.9rem; font-weight: 600;
-}
-.banner-x {
-  background: none; border: none; color: var(--iron-deep); cursor: pointer;
-  font-size: 1.3rem; line-height: 1; padding: 0 4px; margin-left: auto; flex: none;
-}
-
-/* ---- Model row (Settings) ---- */
-#model-settings { margin-top: 20px; }
 .model-current { margin: 0 0 8px; color: var(--slate-2); font-size: 0.95rem; }
-#model-settings .secondary-btn { margin-top: 8px; }
+.key-actions + .model-current { margin-top: 12px; }
 
 /* ---- Layout ---- */
 #app { max-width: var(--maxw); margin: 0 auto; padding: 20px 16px 64px; }
@@ -194,6 +180,14 @@ code { background: var(--sand-2); padding: 1px 5px; border-radius: 4px; font-siz
 .fine-print summary, .tips summary, .q-why summary { cursor: pointer; font-weight: 600; }
 .fine-print ul, .tips ul { color: var(--slate-2); font-size: 0.95rem; }
 .key-mask { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 1.15rem; letter-spacing: 0.05em; }
+/* Settings → Gemini, built by gemini.js (mountSettings). */
+.gemini-head { margin: 0 0 8px; font-size: 1.25rem; }
+.gemini-block .key-mask { margin: 10px 0 8px; font-family: inherit; font-size: 1rem; font-weight: 700; letter-spacing: 0; }
+.key-message { margin: 10px 0 12px; }
+.key-message:empty { display: none; }
+.gemini-row { flex-wrap: nowrap; }
+.gemini-row > * { flex: 1 1 0; min-width: 0; }
+.gemini-block .model-current:empty { display: none; }
 
 /* ---- Status lines ---- */
 .status { padding: 10px 12px; border-radius: 8px; margin: 12px 0 0; font-weight: 600; }
@@ -285,6 +279,14 @@ code { background: var(--sand-2); padding: 1px 5px; border-radius: 4px; font-siz
 
 /* ---- Raw debug ---- */
 .raw-debug { margin-top: 16px; }
+/* Settings: Test's results, and the model picker folded under Advanced. */
+.test-results { list-style: none; padding: 0; margin: 8px 0 0; }
+.test-results li { margin: 6px 0; }
+.test-results details { margin: 2px 0 0 1.6em; color: var(--slate-2); }
+.test-results summary { cursor: pointer; padding: 11px 0; }
+.test-results code { white-space: pre-wrap; word-break: break-word; font-size: 0.8rem; }
+.advanced { margin-top: 20px; }
+.advanced summary { cursor: pointer; font-weight: 600; padding: 11px 0; }
 .raw-debug pre { white-space: pre-wrap; word-break: break-word; background: var(--slate); color: var(--sand); padding: 12px; border-radius: 8px; max-height: 40vh; overflow: auto; font-size: 0.8rem; }
 
 /* ---- Library ---- */

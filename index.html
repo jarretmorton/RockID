@@ -27,7 +27,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 
-  <link rel="stylesheet" href="styles.css?v=0.7.0" />
+  <link rel="stylesheet" href="styles.css?v=0.9.1" />
 </head>
 <body>
   <header class="app-header">
@@ -64,56 +64,14 @@
        stays one compact row on a phone. Same anatomy as Addonaut. -->
   <p class="app-tagline">Photograph a rock, get honest candidates and the field tests that tell them apart.</p>
 
-  <div id="model-banner" class="banner" role="status" hidden>
-    <span id="model-banner-text"></span>
-    <button id="model-banner-dismiss" class="banner-x" type="button" aria-label="Dismiss">×</button>
-  </div>
-
   <main id="app">
 
     <!-- 1. KEY SETUP / SETTINGS -->
     <section id="screen-setup" class="screen" hidden>
       <h1>Set up RockID</h1>
-      <p class="lede">
-        This app runs entirely in your browser. You bring your own free Gemini API key;
-        it's stored only on this device and sent straight to Google — never to us.
-      </p>
-
-      <ol class="steps">
-        <li>Open <a href="https://aistudio.google.com/" target="_blank" rel="noopener">aistudio.google.com</a> and sign in with Google.</li>
-        <li>Click <strong>Get API key → Create API key</strong>.</li>
-        <li>Copy the key (starts with <code>AIza…</code>) and paste it below.</li>
-      </ol>
-
-      <label for="key-input" class="field-label">Gemini API key</label>
-      <input id="key-input" class="text-input" type="password" autocomplete="off"
-             spellcheck="false" placeholder="AIza…" />
-      <p id="key-mask" class="key-mask" hidden></p>
-
-      <div class="row key-actions">
-        <a class="btn-as-link secondary-btn" href="https://aistudio.google.com/apikey"
-           target="_blank" rel="noopener">Get a free key</a>
-        <button id="key-save-btn" class="primary-btn" type="button">Save key</button>
-        <button id="key-remove-btn" class="danger-btn" type="button">Forget key</button>
-      </div>
-
-      <!-- Forgetting a key can't be undone from here, so it asks first. -->
-      <div id="key-confirm" class="confirm-box" hidden>
-        <p class="confirm-text">Forget the saved key? You'll have to paste it in again to identify anything.</p>
-        <div class="row">
-          <button id="key-confirm-yes" class="danger-btn" type="button">Yes, forget it</button>
-          <button id="key-confirm-no" class="secondary-btn" type="button">Cancel</button>
-        </div>
-      </div>
-
-      <div id="key-status" aria-live="polite"></div>
-
-      <div id="model-settings">
-        <label for="model-select" class="field-label">Model</label>
-        <select id="model-select" class="text-input"></select>
-        <p id="model-note" class="model-current" aria-live="polite"></p>
-        <button id="model-toggle-btn" class="secondary-btn" type="button"></button>
-      </div>
+      <!-- The Gemini section is built by gemini.js (mountSettings), the same in
+           DinnerCart, Rock ID and Addonaut. -->
+      <div id="gemini-settings"></div>
 
       <details class="fine-print">
         <summary>The honest fine print</summary>
@@ -219,6 +177,6 @@
 
   </main>
 
-  <script type="module" src="js/main.js?v=0.7.0"></script>
+  <script type="module" src="js/main.js?v=0.9.1"></script>
 </body>
 </html>

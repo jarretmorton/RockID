@@ -15,10 +15,14 @@
 //   Advanced); nothing switches models by itself.
 // - Errors say what to do, and keep Google's own words in `detail`.
 //
-// No DOM. The storage and clipboard helpers touch the browser only when
+// - One Settings block. mountSettings() builds the Gemini section of each
+//   app's Settings, so the three have the same buttons, in the same order,
+//   with the same words. Each app passes only its own class names.
+//
+// The storage, clipboard and Settings helpers touch the browser only when
 // called, so the rest runs in Node too (DinnerCart's tests and eval).
 
-export const SHARED_VERSION = 1;
+export const SHARED_VERSION = 2;
 
 export const API = 'https://generativelanguage.googleapis.com/v1beta/models';
 export const DEFAULT_MODEL = 'gemini-flash-lite-latest';
@@ -33,12 +37,18 @@ const SHORT_WAIT_MS = 60_000;
 
 // What the Settings pages say, so the three apps say the same thing.
 export const TEXT = {
-  forgetConfirm: 'Forget the Gemini key in this browser? DinnerCart, Rock ID and Addonaut share it, so all three will need it pasted in again.',
-  alsoForget: 'Also forget the Gemini key (DinnerCart, Rock ID and Addonaut share it)',
+  intro: (app) => `${app} uses Google Gemini, which has a free tier, with a key of your own.`,
+  steps: ['Tap Get a free key and sign in with Google.', 'Choose Create API key, then copy the key. It starts with AIza.', 'Paste it below and tap Save key.'],
   keyShared: 'Stored only in this browser, and shared by DinnerCart, Rock ID and Addonaut, so you paste it once. It is sent only to Google.',
-  modelHint: 'Flash-Lite has the free tier\'s highest limits. Another model may answer better but runs out sooner, and some have no free allowance at all.',
-  testHint: 'Checks the key (free), then sends one short request to the model and times it.',
-  copyHint: 'A link that sets up this app on another device, key included. Anyone with it can use your key, so send it only to yourself.',
+  savedKey: (masked) => `Saved key: ${masked}`,
+  noKey: 'No key saved yet.',
+  forgetConfirm: 'Forget the Gemini key in this browser? DinnerCart, Rock ID and Addonaut share it, so all three will need it pasted in again.',
+  alsoForget: 'Also forget the Gemini key',
+  testHint: 'Test checks the key (free), then sends one short request to the model and times it.',
+  copyHint: (app) => `Copy setup link copies a link that sets up ${app} on another device, with this key. Anyone with it can use your key, so send it only to yourself.`,
+  includeKey: 'Include my Gemini key',
+  modelHint: (app) => `Flash-Lite has the free tier's highest limits. Another model may answer better but runs out sooner, and some have no free allowance at all. Takes effect immediately, in ${app} only.`,
+  modelNote: (id) => `Using ${id}. Pick Default to go back to Flash-Lite.`,
 };
 
 // ------------------------------------------------------------------ the key
@@ -389,6 +399,174 @@ export async function copyLink(link, title = 'Setup link') {
   }
   globalThis.prompt?.('Copy this link:', link);
   return 'shown';
+}
+
+// ---------------------------------------------------------- Settings block
+
+// Builds the Gemini section of an app's Settings in `host`, the same in all
+// three apps. Each app passes its own class names (`cls`), so it keeps its look:
+//   section heading intro steps label input status hint row get go save drop quiet
+//   confirm message check results details note
+// setupLink: { make(includeKey) => link; throws an Error to explain why not;
+//   note: the hint for Copy setup link; keyChoice: true to offer "Include my
+//   Gemini key" (DinnerCart's link also sets up the household) }.
+// mock: a line Test shows instead of sending anything (Rock ID's ?mock=1).
+// settle(button, done): after a tap; DinnerCart keeps a button solid if done.
+// onChange(): after the key or the model changed.
+// Returns { refresh() } to redraw after something outside changed the key.
+export function mountSettings(host, { app, appName, cls = {}, headingTag = 'h3', setupLink = null, mock = '', settle = () => {}, onChange = () => {}, fetchImpl } = {}) {
+  const el = (tag, className, props = {}, kids = []) => {
+    const n = document.createElement(tag);
+    if (className) n.className = className;
+    Object.assign(n, props);
+    n.append(...kids);
+    return n;
+  };
+  const button = (text, kind) => el('button', cls[kind], { type: 'button', textContent: text });
+  const id = `${app}-gemini`;
+  let models = []; // what Google's list says this key can reach
+
+  const input = el('input', cls.input, { id: `${id}-key`, type: 'password', autocomplete: 'off', spellcheck: false, placeholder: 'AIza…' });
+  const status = el('p', cls.status);
+  const steps = el('ol', cls.steps, {}, TEXT.steps.map((t) => el('li', '', { textContent: t })));
+  const get = el('button', cls.get ?? cls.quiet, { type: 'button', textContent: 'Get a free key' });
+  const save = button('Save key', 'save');
+  const forget = button('Forget key', 'drop');
+  const yes = button('Forget it', 'drop');
+  const no = button('Cancel', 'quiet');
+  const confirmBox = el('div', cls.confirm, { hidden: true }, [el('p', '', { textContent: TEXT.forgetConfirm }), el('div', cls.row, {}, [yes, no])]);
+  const message = el('p', cls.message, { role: 'status' });
+  const test = button('Test', 'go');
+  const copy = setupLink && button('Copy setup link', 'go');
+  const includeKey = setupLink?.keyChoice && el('input', '', { type: 'checkbox' });
+  const results = el('ul', cls.results, { ariaLive: 'polite' });
+  const select = el('select', cls.input, { id: `${id}-model` });
+  const modelNote = el('p', cls.note ?? cls.hint, { ariaLive: 'polite' });
+  const advanced = el('details', cls.details, {}, [
+    el('summary', '', { textContent: 'Advanced' }),
+    el('label', cls.label, { htmlFor: select.id, textContent: 'Model' }),
+    select,
+    modelNote,
+    el('p', cls.hint, { textContent: TEXT.modelHint(appName) }),
+  ]);
+
+  host.replaceChildren(el('section', cls.section, { ariaLabel: 'Gemini' }, [
+    el(headingTag, cls.heading, { textContent: 'Gemini' }),
+    el('p', cls.intro, { textContent: TEXT.intro(appName) }),
+    steps,
+    el('label', cls.label, { htmlFor: input.id, textContent: 'Gemini API key' }),
+    input,
+    status,
+    el('p', cls.hint, { textContent: TEXT.keyShared }),
+    el('div', cls.row, {}, [get, save, forget]),
+    confirmBox,
+    message,
+    el('div', cls.row, {}, copy ? [test, copy] : [test]),
+    ...(includeKey ? [el('label', cls.check, {}, [includeKey, ` ${TEXT.includeKey}`])] : []),
+    el('p', cls.hint, { textContent: [TEXT.testHint, setupLink?.note].filter(Boolean).join(' ') }),
+    results,
+    advanced,
+  ]));
+
+  const say = (text) => { message.textContent = text; };
+  const line = ({ ok, text, detail }) => {
+    const li = el('li', '', { textContent: `${ok ? '✓' : '✗'} ${text}` });
+    if (detail) li.append(el('details', '', {}, [el('summary', '', { textContent: 'Details' }), el('code', '', { textContent: detail })]));
+    return li;
+  };
+
+  // The field stays empty: a saved key shows only as its first and last letters.
+  function refresh() {
+    const key = loadKey();
+    input.value = '';
+    status.textContent = key ? TEXT.savedKey(maskKey(key)) : TEXT.noKey;
+    steps.hidden = Boolean(key);
+    forget.disabled = !key;
+    test.disabled = !key && !mock;
+    confirmBox.hidden = true;
+    const current = loadModel(app);
+    const others = models.filter((m) => m.id !== DEFAULT_MODEL);
+    if (current !== DEFAULT_MODEL && !others.some((m) => m.id === current)) others.unshift({ id: current, label: '' });
+    select.replaceChildren(
+      el('option', '', { value: DEFAULT_MODEL, textContent: `Default: ${DEFAULT_MODEL_LABEL}` }),
+      ...others.map((m) => el('option', '', { value: m.id, textContent: m.label ? `${m.label} (${m.id})` : m.id })),
+    );
+    select.value = current;
+    modelNote.textContent = current === DEFAULT_MODEL ? '' : TEXT.modelNote(current);
+  }
+
+  get.addEventListener('click', () => { window.open(KEY_URL, '_blank', 'noopener'); settle(get, false); });
+
+  // Save checks the key against Google's model list first, which costs nothing.
+  async function onSave() {
+    const key = input.value.trim();
+    if (!key) { say('Paste a key first.'); settle(save, false); return; }
+    say('Checking the key…');
+    save.disabled = true;
+    try {
+      if (!mock) models = await listModels({ apiKey: key, fetchImpl });
+      saveKey(key);
+      refresh();
+      say('Key checked and saved.');
+      settle(save, true);
+      onChange();
+    } catch (err) {
+      say(err.message || 'Could not check the key.');
+      settle(save, false);
+    } finally {
+      save.disabled = false;
+    }
+  }
+  save.addEventListener('click', onSave);
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); onSave(); } });
+  input.addEventListener('input', () => settle(save, false));
+
+  // Forgetting can't be undone here, and reaches all three apps, so it asks.
+  forget.addEventListener('click', () => { confirmBox.hidden = false; yes.focus(); });
+  no.addEventListener('click', () => { confirmBox.hidden = true; settle(forget, false); settle(no, false); forget.focus(); });
+  yes.addEventListener('click', () => {
+    forgetKey();
+    models = []; // the list belonged to that key
+    refresh();
+    results.replaceChildren();
+    say('Key forgotten in this browser.');
+    settle(forget, false); settle(yes, false);
+    onChange();
+  });
+
+  test.addEventListener('click', async () => {
+    if (mock) { results.replaceChildren(line({ ok: true, text: mock })); settle(test, true); return; }
+    results.replaceChildren(el('li', '', { textContent: 'Testing…' }));
+    test.disabled = true;
+    try {
+      const lines = await testGemini({ apiKey: loadKey(), model: loadModel(app), fetchImpl });
+      results.replaceChildren(...lines.map(line));
+      settle(test, lines.every((l) => l.ok));
+    } finally {
+      test.disabled = false;
+    }
+  });
+
+  copy?.addEventListener('click', async () => {
+    try {
+      const how = await copyLink(setupLink.make(includeKey ? includeKey.checked : true), `${appName} setup`);
+      if (how === 'copied') say('Setup link copied. Open it on the other device.');
+    } catch (err) {
+      say(err.message);
+    }
+    settle(copy, false);
+  });
+
+  select.addEventListener('change', () => { saveModel(app, select.value); refresh(); onChange(); });
+  // Google's list of models arrives when Advanced opens (free).
+  advanced.addEventListener('toggle', async () => {
+    if (!advanced.open || !loadKey() || mock) return;
+    try { models = await listModels({ apiKey: loadKey(), fetchImpl }); } catch { /* the picker still works */ }
+    refresh();
+  });
+
+  refresh();
+  return { refresh };
 }
 
 // ----------------------------------------------------------- schema helpers

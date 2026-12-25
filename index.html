@@ -27,7 +27,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 
-  <link rel="stylesheet" href="styles.css?v=0.8.0" />
+  <link rel="stylesheet" href="styles.css?v=0.8.1" />
 </head>
 <body>
   <header class="app-header">
@@ -69,55 +69,9 @@
     <!-- 1. KEY SETUP / SETTINGS -->
     <section id="screen-setup" class="screen" hidden>
       <h1>Set up RockID</h1>
-      <p class="lede">
-        This app runs entirely in your browser. You bring your own free Gemini API key;
-        it's stored only on this device and sent straight to Google — never to us.
-      </p>
-
-      <ol class="steps">
-        <li>Open <a href="https://aistudio.google.com/" target="_blank" rel="noopener">aistudio.google.com</a> and sign in with Google.</li>
-        <li>Click <strong>Get API key → Create API key</strong>.</li>
-        <li>Copy the key (starts with <code>AIza…</code>) and paste it below.</li>
-      </ol>
-
-      <label for="key-input" class="field-label">Gemini API key</label>
-      <input id="key-input" class="text-input" type="password" autocomplete="off"
-             spellcheck="false" placeholder="AIza…" />
-      <p id="key-mask" class="key-mask" hidden></p>
-      <p class="model-current">Stored only in this browser, and shared by DinnerCart, Rock ID and Addonaut, so you paste it once. It is sent only to Google.</p>
-
-      <div class="row key-actions">
-        <a class="btn-as-link secondary-btn" href="https://aistudio.google.com/apikey"
-           target="_blank" rel="noopener">Get a free key</a>
-        <button id="key-save-btn" class="primary-btn" type="button">Save key</button>
-        <button id="key-remove-btn" class="danger-btn" type="button">Forget key</button>
-      </div>
-
-      <!-- Forgetting a key can't be undone from here, so it asks first. -->
-      <div id="key-confirm" class="confirm-box" hidden>
-        <p class="confirm-text">Forget the Gemini key in this browser? DinnerCart, Rock ID and Addonaut share it, so all three will need it pasted in again.</p>
-        <div class="row">
-          <button id="key-confirm-yes" class="danger-btn" type="button">Yes, forget it</button>
-          <button id="key-confirm-no" class="secondary-btn" type="button">Cancel</button>
-        </div>
-      </div>
-
-      <div id="key-status" aria-live="polite"></div>
-
-      <div class="row key-actions">
-        <button id="key-test-btn" class="secondary-btn" type="button">Test</button>
-        <button id="key-copy-btn" class="secondary-btn" type="button">Copy setup link</button>
-      </div>
-      <p class="model-current">Test checks the key (free), then sends one short request to the model and times it. The setup link sets up RockID on another device, key included, so send it only to yourself.</p>
-      <ul id="key-tests" class="test-results" aria-live="polite"></ul>
-
-      <details id="model-advanced" class="advanced">
-        <summary>Advanced</summary>
-        <label for="model-select" class="field-label">Model</label>
-        <select id="model-select" class="text-input"></select>
-        <p id="model-note" class="model-current" aria-live="polite"></p>
-        <p class="model-current">Flash-Lite has the free tier's highest limits. Another model may answer better but runs out sooner, and some have no free allowance at all. Takes effect immediately, in this app only.</p>
-      </details>
+      <!-- The Gemini section is built by gemini.js (mountSettings), the same in
+           DinnerCart, Rock ID and Addonaut. -->
+      <div id="gemini-settings"></div>
 
       <details class="fine-print">
         <summary>The honest fine print</summary>
@@ -223,6 +177,6 @@
 
   </main>
 
-  <script type="module" src="js/main.js?v=0.8.0"></script>
+  <script type="module" src="js/main.js?v=0.8.1"></script>
 </body>
 </html>

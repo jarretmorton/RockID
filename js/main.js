@@ -13,17 +13,13 @@ import {
 } from './api.js';
 import {
   DEFAULT_MODEL,
-  DEFAULT_MODEL_LABEL,
-  listModels,
+  TEXT,
   loadKey,
   saveKey,
-  forgetKey,
-  maskKey,
   saveModel,
-  testGemini,
   makeSetupLink,
   readSetupLink,
-  copyLink,
+  mountSettings,
 } from './gemini.js';
 import { requestPersistence } from './storage.js';
 import { PROMPT_VERSION } from './prompts.js';
@@ -40,14 +36,10 @@ import * as ui from './ui.js';
 const $ = (id) => document.getElementById(id);
 
 // App version — single source of truth, shown in the header. Bump on release.
-export const APP_VERSION = '0.8.0';
+export const APP_VERSION = '0.8.1';
 
 // The key is shared with DinnerCart and Addonaut (gemini.js).
 const hasApiKey = () => Boolean(loadKey());
-
-// The models this key can ask, for Settings → Advanced. Empty until Google's
-// list arrives; the picker always offers the default and the model in use.
-let discovered = [];
 
 // --- Session state (in memory only; never persisted) -------------------------
 let session = null;
@@ -57,7 +49,7 @@ function freshSession() {
     // that row instead of adding another.
     id: null,
     timestamp: new Date().toISOString(),
-    model_id: activeModel(), // records the model actually called, discovered or not
+    model_id: activeModel(), // records the model actually called
     prompt_version: PROMPT_VERSION,
     image: null, // { base64, mimeType, dataUrl } — NOT exported
     image_sha256: null,
@@ -148,150 +140,36 @@ function wireHeader() {
 }
 
 // --- 1. Setup / Settings -----------------------------------------------------
+// The Gemini section is built by gemini.js, the same block as in DinnerCart and
+// Addonaut. "Start identifying" shows once a key exists (or in mock mode).
+let geminiSettings;
 function renderSetup() {
-  const key = loadKey();
-  const saved = Boolean(key);
-  // The key field is always present; a saved key shows as a mask beside it
-  // rather than being rendered back into the input.
-  $('key-input').value = '';
-  $('key-input').placeholder = saved ? 'Paste a new key to replace it' : 'AIza…';
-  $('key-mask').hidden = !saved;
-  $('key-mask').textContent = saved ? `Saved key: ${maskKey(key)}` : '';
-  $('key-remove-btn').disabled = !saved;
-  $('key-test-btn').disabled = !saved && !MOCK_MODE;
-  $('key-copy-btn').disabled = !saved;
-  hideKeyConfirm();
-  // "Start identifying" shows once a key exists (or in mock mode).
-  $('setup-continue-btn').hidden = !(saved || MOCK_MODE);
-  $('key-status').replaceChildren();
-  $('key-tests').replaceChildren();
-
-  if (MOCK_MODE) {
-    $('key-status').replaceChildren(
-      ui.statusLine('Mock mode is on (?mock=1) — no key needed. Real requests are disabled.', 'info')
-    );
-  }
-
-  renderModelRow();
-}
-
-// The picker under Advanced: the default first, then every model the key can
-// ask, and always the one in use, so the select never disagrees with the app.
-function renderModelRow() {
-  const current = activeModel();
-  const others = discovered.filter((m) => m.id !== DEFAULT_MODEL);
-  if (current !== DEFAULT_MODEL && !others.some((m) => m.id === current)) others.unshift({ id: current, label: '' });
-
-  const select = $('model-select');
-  select.replaceChildren(
-    ui.el('option', { value: DEFAULT_MODEL, text: `Default: ${DEFAULT_MODEL_LABEL}` }),
-    ...others.map((m) => ui.el('option', { value: m.id, text: m.label ? `${m.label} (${m.id})` : m.id }))
-  );
-  select.value = current;
-  $('model-note').textContent = current === DEFAULT_MODEL ? '' : `Using ${current}. Pick Default to go back to Flash-Lite.`;
-}
-
-// Ask Google what this key can reach (free). Best-effort: no key, no network
-// or a refused list leaves just the default and the model in use.
-async function refreshModelList() {
-  if (MOCK_MODE || !hasApiKey()) return;
-  try {
-    discovered = await listModels({ apiKey: loadKey() });
-    renderModelRow();
-  } catch {
-    /* the picker still works */
-  }
-}
-
-// A Test result line, with Google's own words folded under it.
-function testLine({ ok, text, detail }) {
-  const li = ui.el('li', { text: `${ok ? '✓' : '✗'} ${text}` });
-  if (detail) li.append(ui.el('details', {}, [ui.el('summary', { text: 'Details' }), ui.el('code', { text: detail })]));
-  return li;
-}
-
-async function onTest() {
-  const out = $('key-tests');
-  if (MOCK_MODE) {
-    out.replaceChildren(testLine({ ok: true, text: 'Mock mode: no request sent.' }));
-    return;
-  }
-  out.replaceChildren(ui.el('li', { text: 'Testing…' }));
-  $('key-test-btn').disabled = true;
-  try {
-    out.replaceChildren(...(await testGemini({ apiKey: loadKey(), model: activeModel() })).map(testLine));
-  } finally {
-    $('key-test-btn').disabled = false;
-  }
-}
-
-async function onCopySetupLink() {
-  const model = activeModel();
-  const link = makeSetupLink(`${location.origin}${location.pathname}`, { g: loadKey(), m: model === DEFAULT_MODEL ? '' : model });
-  const how = await copyLink(link, 'RockID setup');
-  if (how === 'copied') $('key-status').replaceChildren(ui.statusLine('✓ Setup link copied. Open it on the other device.', 'ok'));
+  geminiSettings.refresh();
+  $('setup-continue-btn').hidden = !(hasApiKey() || MOCK_MODE);
 }
 
 function wireSetup() {
-  $('key-save-btn').addEventListener('click', onSaveKey);
-  $('key-input').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') onSaveKey();
+  geminiSettings = mountSettings($('gemini-settings'), {
+    app: 'rockid',
+    appName: 'Rock ID',
+    headingTag: 'h2',
+    cls: {
+      section: 'gemini-block', heading: 'gemini-head', intro: 'lede', steps: 'steps', label: 'field-label', input: 'text-input',
+      status: 'key-mask', hint: 'model-current', row: 'row key-actions', get: 'secondary-btn', go: 'secondary-btn',
+      save: 'primary-btn', drop: 'danger-btn', quiet: 'secondary-btn', confirm: 'confirm-box', message: 'key-message',
+      results: 'test-results', details: 'advanced',
+    },
+    setupLink: {
+      note: TEXT.copyHint('Rock ID'),
+      make: () => {
+        const model = activeModel();
+        return makeSetupLink(`${location.origin}${location.pathname}`, { g: loadKey(), m: model === DEFAULT_MODEL ? '' : model });
+      },
+    },
+    mock: MOCK_MODE ? 'Mock mode is on (?mock=1): no request sent.' : '',
+    onChange: renderSetup,
   });
-
-  // Forgetting the key is destructive and can't be undone here, so it asks.
-  $('key-remove-btn').addEventListener('click', () => {
-    $('key-confirm').hidden = false;
-    $('key-confirm-yes').focus();
-  });
-  $('key-confirm-no').addEventListener('click', () => {
-    hideKeyConfirm();
-    $('key-remove-btn').focus();
-  });
-  $('key-confirm-yes').addEventListener('click', () => {
-    forgetKey();
-    discovered = []; // the list belonged to that key
-    renderSetup();
-    $('key-status').replaceChildren(ui.statusLine('Key forgotten in this browser.', 'info'));
-  });
-
-  $('key-test-btn').addEventListener('click', onTest);
-  $('key-copy-btn').addEventListener('click', onCopySetupLink);
-  $('model-advanced').addEventListener('toggle', (e) => {
-    if (e.target.open) refreshModelList();
-  });
-
   $('setup-continue-btn').addEventListener('click', () => show('screen-capture'));
-
-  $('model-select').addEventListener('change', (e) => {
-    saveModel('rockid', e.target.value); // the default is stored as nothing
-    renderModelRow();
-  });
-}
-
-function hideKeyConfirm() {
-  $('key-confirm').hidden = true;
-}
-
-// Save checks the key against Google's model list first, which costs nothing.
-async function onSaveKey() {
-  const key = $('key-input').value.trim();
-  const statusEl = $('key-status');
-  if (!key) {
-    statusEl.replaceChildren(ui.statusLine('Paste a key first.', 'err'));
-    return;
-  }
-  statusEl.replaceChildren(ui.statusLine('Checking the key…', 'info'));
-  $('key-save-btn').disabled = true;
-  try {
-    if (!MOCK_MODE) discovered = await listModels({ apiKey: key });
-    saveKey(key);
-    renderSetup();
-    statusEl.replaceChildren(ui.statusLine('✓ Key checked and saved.', 'ok'));
-  } catch (err) {
-    statusEl.replaceChildren(ui.statusLine(`✗ ${err.message || 'Could not check the key.'}`, 'err'));
-  } finally {
-    $('key-save-btn').disabled = false;
-  }
 }
 
 // --- 2. Capture --------------------------------------------------------------

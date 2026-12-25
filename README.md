@@ -74,6 +74,11 @@ DinnerCart and Addonaut. Change it in one repo, then copy it to the other two.
   first. A Home Screen app on an iPhone or iPad may keep its own storage, so it
   may need its own paste. A key saved by an older version is copied across on
   first open.
+- **The same Settings block in all three.** `mountSettings()` in the shared
+  file builds the Gemini section, so the three apps have the same buttons in the
+  same order with the same words: **Get a free key**, **Save key**, **Forget
+  key**; then **Test** and **Copy setup link**; then **Advanced** with the model.
+  Each app passes only its own class names, so it keeps its own look.
 - **Flash-Lite by default** (`gemini-flash-lite-latest`). Google keeps that
   name pointed at its current stable Flash-Lite, which has the free tier's
   highest limits. Nothing switches models by itself. **Settings → Advanced**

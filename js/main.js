@@ -8,22 +8,24 @@ import {
   sha256OfBase64,
   getCandidates,
   getVerdict,
-  validateKey,
   activeModel,
-  onModelDowngrade,
   imageFromDataUrl,
-  setModelPair,
 } from './api.js';
-import { listModels, pickPair, isLite } from './models.js';
 import {
-  getApiKey,
-  setApiKey,
-  clearApiKey,
-  hasApiKey,
-  maskApiKey,
-  setModelOverride,
-  requestPersistence,
-} from './storage.js';
+  DEFAULT_MODEL,
+  DEFAULT_MODEL_LABEL,
+  listModels,
+  loadKey,
+  saveKey,
+  forgetKey,
+  maskKey,
+  saveModel,
+  testGemini,
+  makeSetupLink,
+  readSetupLink,
+  copyLink,
+} from './gemini.js';
+import { requestPersistence } from './storage.js';
 import { PROMPT_VERSION } from './prompts.js';
 import {
   specimenFromSession,
@@ -38,13 +40,14 @@ import * as ui from './ui.js';
 const $ = (id) => document.getElementById(id);
 
 // App version — single source of truth, shown in the header. Bump on release.
-export const APP_VERSION = '0.7.0';
+export const APP_VERSION = '0.8.0';
 
-// Models discovered from Google for this key, best first, plus the two the
-// toggle cycles between. Empty until discovery runs; pickPair() falls back to
-// the shipped constants so the UI works before and without it.
+// The key is shared with DinnerCart and Addonaut (gemini.js).
+const hasApiKey = () => Boolean(loadKey());
+
+// The models this key can ask, for Settings → Advanced. Empty until Google's
+// list arrives; the picker always offers the default and the model in use.
 let discovered = [];
-let pair = pickPair([]);
 
 // --- Session state (in memory only; never persisted) -------------------------
 let session = null;
@@ -110,16 +113,19 @@ function boot() {
   wireDiagnostics();
   wireVerdict();
   wireLibrary();
-  wireModelBanner();
-
-  // When the API auto-downgrades after a rate limit, tell the user.
-  onModelDowngrade((model) => showModelBanner(model));
 
   session = freshSession();
 
+  // Opened from "Copy setup link" on another device: keep its key and model.
+  const fromLink = readSetupLink(location.hash);
+  if (fromLink) {
+    if (fromLink.g) saveKey(fromLink.g);
+    if (fromLink.m) saveModel('rockid', fromLink.m);
+    history.replaceState(null, '', `${location.pathname}${location.search}`);
+  }
+
   if (MOCK_MODE || hasApiKey()) {
     show('screen-capture');
-    refreshModelList(); // background: find the current best without opening Settings
   } else {
     renderSetup();
     show('screen-setup');
@@ -143,18 +149,22 @@ function wireHeader() {
 
 // --- 1. Setup / Settings -----------------------------------------------------
 function renderSetup() {
-  const saved = hasApiKey();
-  // The key field is always present now; a saved key shows as a mask beside it
+  const key = loadKey();
+  const saved = Boolean(key);
+  // The key field is always present; a saved key shows as a mask beside it
   // rather than being rendered back into the input.
   $('key-input').value = '';
   $('key-input').placeholder = saved ? 'Paste a new key to replace it' : 'AIza…';
   $('key-mask').hidden = !saved;
-  $('key-mask').textContent = saved ? `Saved key: ${maskApiKey(getApiKey())}` : '';
+  $('key-mask').textContent = saved ? `Saved key: ${maskKey(key)}` : '';
   $('key-remove-btn').disabled = !saved;
+  $('key-test-btn').disabled = !saved && !MOCK_MODE;
+  $('key-copy-btn').disabled = !saved;
   hideKeyConfirm();
   // "Start identifying" shows once a key exists (or in mock mode).
   $('setup-continue-btn').hidden = !(saved || MOCK_MODE);
   $('key-status').replaceChildren();
+  $('key-tests').replaceChildren();
 
   if (MOCK_MODE) {
     $('key-status').replaceChildren(
@@ -163,47 +173,63 @@ function renderSetup() {
   }
 
   renderModelRow();
-  refreshModelList();
 }
 
-// Fill the picker from whatever discovery found, always including the model in
-// use so the select can never silently disagree with what the app will call.
+// The picker under Advanced: the default first, then every model the key can
+// ask, and always the one in use, so the select never disagrees with the app.
 function renderModelRow() {
   const current = activeModel();
-  const options = discovered.slice();
-  if (!options.some((m) => m.id === current)) options.unshift({ id: current, label: current });
+  const others = discovered.filter((m) => m.id !== DEFAULT_MODEL);
+  if (current !== DEFAULT_MODEL && !others.some((m) => m.id === current)) others.unshift({ id: current, label: '' });
 
   const select = $('model-select');
   select.replaceChildren(
-    ...options.map((m) => {
-      const tag = m.id === pair.best ? ' — best free' : m.id === pair.lite ? ' — lighter, higher limits' : '';
-      const opt = ui.el('option', { value: m.id, text: `${m.label}${tag}` });
-      opt.selected = m.id === current;
-      return opt;
-    })
+    ui.el('option', { value: DEFAULT_MODEL, text: `Default: ${DEFAULT_MODEL_LABEL}` }),
+    ...others.map((m) => ui.el('option', { value: m.id, text: m.label ? `${m.label} (${m.id})` : m.id }))
   );
-
-  const onLite = isLite(current);
-  $('model-toggle-btn').textContent = onLite ? 'Use the best free model' : 'Switch to the lighter model';
-  $('model-note').textContent = onLite
-    ? 'On the lighter model: higher rate limits, slightly less detail.'
-    : 'On the strongest free model.';
+  select.value = current;
+  $('model-note').textContent = current === DEFAULT_MODEL ? '' : `Using ${current}. Pick Default to go back to Flash-Lite.`;
 }
 
-// Ask Google what this key can reach. Best-effort: no key, no network or a
-// refused list just leaves the shipped defaults in place.
+// Ask Google what this key can reach (free). Best-effort: no key, no network
+// or a refused list leaves just the default and the model in use.
 async function refreshModelList() {
   if (MOCK_MODE || !hasApiKey()) return;
   try {
-    const found = await listModels(getApiKey());
-    if (!found.length) return;
-    discovered = found;
-    pair = pickPair(found);
-    setModelPair(pair);
+    discovered = await listModels({ apiKey: loadKey() });
     renderModelRow();
   } catch {
-    /* keep the built-in defaults; the picker still works */
+    /* the picker still works */
   }
+}
+
+// A Test result line, with Google's own words folded under it.
+function testLine({ ok, text, detail }) {
+  const li = ui.el('li', { text: `${ok ? '✓' : '✗'} ${text}` });
+  if (detail) li.append(ui.el('details', {}, [ui.el('summary', { text: 'Details' }), ui.el('code', { text: detail })]));
+  return li;
+}
+
+async function onTest() {
+  const out = $('key-tests');
+  if (MOCK_MODE) {
+    out.replaceChildren(testLine({ ok: true, text: 'Mock mode: no request sent.' }));
+    return;
+  }
+  out.replaceChildren(ui.el('li', { text: 'Testing…' }));
+  $('key-test-btn').disabled = true;
+  try {
+    out.replaceChildren(...(await testGemini({ apiKey: loadKey(), model: activeModel() })).map(testLine));
+  } finally {
+    $('key-test-btn').disabled = false;
+  }
+}
+
+async function onCopySetupLink() {
+  const model = activeModel();
+  const link = makeSetupLink(`${location.origin}${location.pathname}`, { g: loadKey(), m: model === DEFAULT_MODEL ? '' : model });
+  const how = await copyLink(link, 'RockID setup');
+  if (how === 'copied') $('key-status').replaceChildren(ui.statusLine('✓ Setup link copied. Open it on the other device.', 'ok'));
 }
 
 function wireSetup() {
@@ -222,26 +248,22 @@ function wireSetup() {
     $('key-remove-btn').focus();
   });
   $('key-confirm-yes').addEventListener('click', () => {
-    clearApiKey();
+    forgetKey();
     discovered = []; // the list belonged to that key
-    pair = pickPair([]);
     renderSetup();
-    $('key-status').replaceChildren(ui.statusLine('Key removed from this device.', 'info'));
+    $('key-status').replaceChildren(ui.statusLine('Key forgotten in this browser.', 'info'));
+  });
+
+  $('key-test-btn').addEventListener('click', onTest);
+  $('key-copy-btn').addEventListener('click', onCopySetupLink);
+  $('model-advanced').addEventListener('toggle', (e) => {
+    if (e.target.open) refreshModelList();
   });
 
   $('setup-continue-btn').addEventListener('click', () => show('screen-capture'));
 
   $('model-select').addEventListener('change', (e) => {
-    // Selecting the best model clears the override so this browser keeps
-    // following the default as it moves; anything else is pinned.
-    setModelOverride(e.target.value === pair.best ? '' : e.target.value);
-    hideModelBanner();
-    renderModelRow();
-  });
-  $('model-toggle-btn').addEventListener('click', () => {
-    const goingLite = !isLite(activeModel());
-    setModelOverride(goingLite ? pair.lite : '');
-    if (!goingLite) hideModelBanner();
+    saveModel('rockid', e.target.value); // the default is stored as nothing
     renderModelRow();
   });
 }
@@ -250,21 +272,7 @@ function hideKeyConfirm() {
   $('key-confirm').hidden = true;
 }
 
-// --- Model downgrade banner --------------------------------------------------
-function wireModelBanner() {
-  $('model-banner-dismiss').addEventListener('click', hideModelBanner);
-}
-
-function showModelBanner(model) {
-  $('model-banner-text').textContent =
-    `Hit the rate limit — switched to the lighter model (${model}) to keep going. Results may be a little less detailed. Change this in Settings.`;
-  $('model-banner').hidden = false;
-}
-
-function hideModelBanner() {
-  $('model-banner').hidden = true;
-}
-
+// Save checks the key against Google's model list first, which costs nothing.
 async function onSaveKey() {
   const key = $('key-input').value.trim();
   const statusEl = $('key-status');
@@ -272,16 +280,15 @@ async function onSaveKey() {
     statusEl.replaceChildren(ui.statusLine('Paste a key first.', 'err'));
     return;
   }
-  statusEl.replaceChildren(ui.statusLine('Validating…', 'info'));
+  statusEl.replaceChildren(ui.statusLine('Checking the key…', 'info'));
   $('key-save-btn').disabled = true;
   try {
-    await validateKey(key); // fires a minimal request via header auth
-    setApiKey(key);
-    statusEl.replaceChildren(ui.statusLine('✓ Key validated and saved.', 'ok'));
+    if (!MOCK_MODE) discovered = await listModels({ apiKey: key });
+    saveKey(key);
     renderSetup();
+    statusEl.replaceChildren(ui.statusLine('✓ Key checked and saved.', 'ok'));
   } catch (err) {
-    const msg = err instanceof ApiError ? err.userMessage : 'Could not validate the key.';
-    statusEl.replaceChildren(ui.statusLine(`✗ ${msg}`, 'err'));
+    statusEl.replaceChildren(ui.statusLine(`✗ ${err.message || 'Could not check the key.'}`, 'err'));
   } finally {
     $('key-save-btn').disabled = false;
   }
@@ -599,7 +606,7 @@ function handleApiError(err, retry) {
   actions.append(ui.el('button', { class: 'secondary-btn', type: 'button', text: 'Back to photo', onclick: backToCapture }));
   host.append(actions);
 
-  if (e.kind === 'parse' && e.detail) ui.renderRawDebug(host, e.detail);
+  if (e.detail) ui.renderRawDebug(host, e.detail, e.kind === 'parse' ? 'Show raw model response' : 'Details');
 
   // Render on the capture screen as a neutral home for errors.
   resetErrorHost(host);

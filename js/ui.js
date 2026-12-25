@@ -148,10 +148,11 @@ export function renderVerdict(container, v) {
   );
 }
 
-// A collapsible raw-response debug block (used on parse failures).
-export function renderRawDebug(container, rawText) {
+// A collapsible block with the raw reply (on parse failures) or Google's own
+// words (any other error).
+export function renderRawDebug(container, rawText, label = 'Show raw model response') {
   const det = el('details', { class: 'raw-debug' }, [
-    el('summary', { text: 'Show raw model response' }),
+    el('summary', { text: label }),
     el('pre', { text: rawText || '(empty)' }),
   ]);
   container.append(det);

@@ -1,16 +1,12 @@
 // prompts.js — SACRED FILE.
-// Every string sent to the model lives here, plus all model/version constants.
+// Every string sent to the model lives here, plus the prompt version.
 // Nothing model-facing may be scattered elsewhere in the codebase. This file is
 // designed to be diffed, iterated on, and benchmarked.
 
 // --- Model configuration -----------------------------------------------------
-// Where the model picker STARTS, not where it stays: models.js asks Google's
-// ListModels endpoint what this key can actually reach and replaces both of
-// these at runtime (see api.js setModelPair). They matter only before the list
-// arrives, and if it never does — no key yet, offline, or a refused list — so
-// they have to be plausible, not perpetually current.
-export const MODEL_ID = 'gemini-3.8-flash';          // newest free Flash, released 2026-09-02
-export const MODEL_ID_FALLBACK = 'gemini-3.5-flash-lite'; // lighter, higher RPM — use when rate-limited
+// The model is not chosen here any more: gemini.js (shared with DinnerCart and
+// Addonaut) defaults to Flash-Lite, and Settings → Advanced can pick another.
+// Each session export records the model that was actually called.
 
 // Bump on ANY change to the prompt strings or schemas below. This string is
 // written into every session export so results are traceable to a prompt build.
@@ -157,6 +153,3 @@ export const VERDICT_SCHEMA = {
   },
   required: ['final', 'runner_up', 'confirm_with', 'caveats'],
 };
-
-// Minimal prompt used only to validate a freshly pasted key (cheap text request).
-export const VALIDATION_PROMPT = 'Reply with the single word: ok';

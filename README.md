@@ -59,42 +59,37 @@ non-rock / unidentifiable path.
 
 ## Configuration
 
-Everything model-facing lives in [`js/prompts.js`](js/prompts.js) — the prompts,
-the JSON response schemas, `PROMPT_VERSION`, and the model constants
-`MODEL_ID` and `MODEL_ID_FALLBACK`.
+Everything model-facing lives in [`js/prompts.js`](js/prompts.js): the prompts,
+the JSON response schemas and `PROMPT_VERSION`.
 
-### The model list comes from Google
+### Gemini: the key and the model
 
-Model names go stale fast, so those two constants are where the picker
-**starts**, not where it stays. On startup (and whenever Settings open)
-[`js/models.js`](js/models.js) calls Google's
-[ListModels](https://ai.google.dev/api/models) endpoint with your key and fills
-**Settings → Model** with what that key can actually reach, newest first. A
-single button cycles between the two the app cares about:
+The Gemini client is [`js/gemini.js`](js/gemini.js), the same file as in
+DinnerCart and Addonaut. Change it in one repo, then copy it to the other two.
 
-- **best free** — the newest full Flash model
-- **lighter** — the newest Flash-Lite, which has higher rate limits and slightly
-  less detail
-
-Picking the best model stores nothing, so the browser keeps following the best
-as it moves; picking anything else pins it in `localStorage`.
-
-The first time a request hits a rate limit (HTTP 429), the app **automatically
-downgrades to the lighter model**, shows a banner explaining the switch, and
-retries so the flow continues — landing on the discovered Flash-Lite rather than
-a constant that may have been retired.
-
-**One caveat worth knowing.** ListModels reports what a key can reach, but *not
-what anything costs* — there is no free-tier or pricing field in the response.
-So "free" here is **inferred from the family**: Flash and Flash-Lite are the
-tiers Google offers at no cost, Pro is not, and everything else (embedding,
-image, TTS) is filtered out. If Google changes which families are free, the
-`keep()` filter in `js/models.js` is the line to revisit.
-
-Discovery is always an enhancement, never a dependency. No key, no network, or a
-refused list simply leaves the constants in place. If a request 404s on the
-model, pick another from the dropdown — or update `MODEL_ID`. Verify current IDs
-at <https://ai.google.dev/gemini-api/docs/models>.
+- **One key for all three apps.** They share one site
+  (`jarretmorton.github.io`), so they share the browser's storage, and the key
+  is kept once, under `gemini.apiKey`. Paste it into any of them and the others
+  find it in that browser. **Forget key** forgets it for all three, and asks
+  first. A Home Screen app on an iPhone or iPad may keep its own storage, so it
+  may need its own paste. A key saved by an older version is copied across on
+  first open.
+- **Flash-Lite by default** (`gemini-flash-lite-latest`). Google keeps that
+  name pointed at its current stable Flash-Lite, which has the free tier's
+  highest limits. Nothing switches models by itself. **Settings → Advanced**
+  lists every model the key can reach (from Google's
+  [ListModels](https://ai.google.dev/api/models), which costs nothing) and
+  can pick another; some, such as Pro, have no free allowance at all.
+- **Save key** checks the key against that list first, so a mistyped key is
+  caught without spending a request. **Test** checks it again and times one
+  short request to the model.
+- **Copy setup link** copies a link that sets RockID up on another device: the
+  key, and the model if it isn't the default, ride in the part after `#`, which
+  browsers never send to a server.
+- **Errors** say what to do: the daily limit and when it resets (midnight
+  Pacific), a model with no free allowance, a refused key. Google's own words
+  are under **Details**. A per-minute limit or an overloaded server is waited
+  out and retried.
 
 ## Getting a free Gemini API key
 
@@ -107,7 +102,8 @@ available in the EEA, UK, or Switzerland**.
 
 ## Privacy & security
 
-- Your API key lives only in `localStorage` and is sent **only** via the
+- Your API key lives only in `localStorage` (shared with DinnerCart and Addonaut
+  on the same site) and is sent **only** via the
   `x-goog-api-key` request header — never as a URL parameter, never logged.
 - Photos are sent directly from your browser to Google, and are **also kept on
   this device**: every identification is saved to the library automatically —
@@ -138,10 +134,10 @@ folder or move these files to the repo root, since all asset paths are relative.
 index.html          screen containers
 styles.css          field-guide mineral-tone styling, mobile-first
 js/main.js          app state machine and flow control
-js/api.js           Gemini client: fetch, error mapping, downscale, MOCK_MODE
-js/prompts.js       ALL prompts + schemas + PROMPT_VERSION + MODEL_ID  (edit here)
-js/models.js        live model discovery via Google's ListModels endpoint
-js/storage.js       localStorage helpers (key management)
+js/api.js           RockID's two Gemini calls, downscale, MOCK_MODE
+js/gemini.js        Gemini client shared with DinnerCart and Addonaut: key, model, errors, Test
+js/prompts.js       ALL prompts + schemas + PROMPT_VERSION  (edit here)
+js/storage.js       asks the browser to keep stored data
 js/library.js       saved-specimen library (IndexedDB) — the only image persistence
 js/ui.js            DOM rendering helpers
 fixtures/           canned API responses for mock mode

@@ -24,7 +24,7 @@
 // The storage, clipboard and Settings helpers touch the browser only when
 // called, so the rest runs in Node too (DinnerCart's tests and eval).
 
-export const SHARED_VERSION = 4;
+export const SHARED_VERSION = 5;
 
 export const API = 'https://generativelanguage.googleapis.com/v1beta/models';
 export const DEFAULT_MODEL = 'gemini-flash-lite-latest';
@@ -40,7 +40,7 @@ const SHORT_WAIT_MS = 60_000;
 // What the Settings pages say, so the three apps say the same thing.
 export const TEXT = {
   intro: (app) => `${app} uses Google Gemini, which has a free tier, with a key of your own.`,
-  steps: ['Tap Get key and sign in with Google.', 'Choose Create API key, then copy the key. It starts with AIza.', 'Paste it below and tap Save key.'],
+  steps: ['Tap Get key and sign in with Google.', 'Choose Create API key, then copy the key. It starts with AIza or AQ.', 'Paste it below and tap Save key.'],
   keyShared: 'Stored only in this browser, and shared with your other local web apps, so you paste it once. It is sent only to Google.',
   savedKey: (masked) => `Saved key: ${masked}`,
   noKey: 'No key saved yet.',
@@ -84,9 +84,11 @@ const OLD_KEYS = {
 const APPS = Object.keys(OLD_KEYS);
 // Set while an app has forgotten the key the others still use.
 const offKey = (app) => `${app}.geminiOff`;
-// A Gemini key starts "AIza"; anything else there is left from something else
-// (Addonaut once offered Anthropic keys).
-const looksLikeKey = (k) => /^AIza[\w-]{20,}$/.test(k);
+// Whether an old copy holds a Gemini key worth carrying over. Google's keys
+// start "AIza" (standard keys) or, since mid-2026, "AQ." (auth keys), and may
+// change again, so any key-shaped value counts except another provider's:
+// Addonaut once offered Anthropic keys ("sk-ant-…").
+const looksLikeKey = (k) => /^[\w.-]{20,}$/.test(k) && !k.startsWith('sk-');
 
 // The key as `app` sees it: '' once that app has forgotten it.
 export function loadKey(app) {
@@ -119,7 +121,7 @@ export function forgetKey() {
   remove(KEY_NAME);
   APPS.forEach((a) => { OLD_KEYS[a].clear(); remove(offKey(a)); });
 }
-// "AIza…1234": enough to tell keys apart, never the whole key.
+// "AIza…1234" or "AQ.A…1234": enough to tell keys apart, never the whole key.
 export const maskKey = (key) => (key ? `${key.slice(0, 4)}…${key.slice(-4)}` : '');
 
 // ---------------------------------------------------------------- the model
@@ -450,7 +452,7 @@ export function mountSettings(host, { app, appName, cls = {}, headingTag = 'h3',
   const id = `${app}-gemini`;
   let models = []; // what Google's list says this key can reach
 
-  const input = el('input', cls.input, { id: `${id}-key`, type: 'password', autocomplete: 'off', spellcheck: false, placeholder: 'AIza…' });
+  const input = el('input', cls.input, { id: `${id}-key`, type: 'password', autocomplete: 'off', spellcheck: false, placeholder: 'Paste your key' });
   const status = el('p', cls.status);
   const steps = el('ol', cls.steps, {}, TEXT.steps.map((t) => el('li', '', { textContent: t })));
   const get = el('button', cls.get ?? cls.quiet, { type: 'button', textContent: 'Get key' });

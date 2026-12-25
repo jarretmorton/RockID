@@ -24,7 +24,7 @@
 // The storage, clipboard and Settings helpers touch the browser only when
 // called, so the rest runs in Node too (DinnerCart's tests and eval).
 
-export const SHARED_VERSION = 3;
+export const SHARED_VERSION = 4;
 
 export const API = 'https://generativelanguage.googleapis.com/v1beta/models';
 export const DEFAULT_MODEL = 'gemini-flash-lite-latest';
@@ -48,7 +48,6 @@ export const TEXT = {
   forgotten: (app, gone) => (gone
     ? `Forgotten in ${app}. No other local web app was using the key, so it is gone from this browser.`
     : `Forgotten in ${app}. Your other local web apps keep the key.`),
-  alsoForget: 'Also forget the Gemini key in my other local web apps',
   testHint: 'Test key checks the key (free), then sends one short request to the model and times it.',
   copyHint: (app) => `Copy link copies a link that sets up ${app} on another device, with this key. Anyone with it can use your key, so send it only to yourself.`,
   forgetHint: (app) => `Forget config forgets the key and model in ${app} only.`,
@@ -115,7 +114,7 @@ export function forgetHere(app) {
   forgetKey();
   return true;
 }
-// Forgets the key in every app (DinnerCart's Sign out, with its box ticked).
+// Forgets the key in every app: once the last app has forgotten it.
 export function forgetKey() {
   remove(KEY_NAME);
   APPS.forEach((a) => { OLD_KEYS[a].clear(); remove(offKey(a)); });

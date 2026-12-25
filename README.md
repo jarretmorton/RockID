@@ -24,7 +24,7 @@ photograph rock → top-3 candidates with reasoning → answer a few diagnostic
 questions → final verdict with confidence, a runner-up, and one confirming test →
 optionally download the session as JSON.
 
-Every identification is saved to your **library** (the ▤ button) automatically,
+Every identification is saved to your **library** (the shelf button in the header) automatically,
 from the moment candidates come back — so an abandoned run keeps its photo and
 its answers, and nothing is lost by closing the tab. See Privacy below for what
 that means, and how to remove one.

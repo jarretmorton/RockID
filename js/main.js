@@ -36,7 +36,7 @@ import * as ui from './ui.js';
 const $ = (id) => document.getElementById(id);
 
 // App version — single source of truth, shown in the header. Bump on release.
-export const APP_VERSION = '0.9.2';
+export const APP_VERSION = '0.10.0';
 
 // The key is shared with DinnerCart and Addonaut (gemini.js).
 const hasApiKey = () => Boolean(loadKey('rockid'));

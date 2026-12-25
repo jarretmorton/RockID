@@ -149,7 +149,19 @@ js/storage.js       asks the browser to keep stored data
 js/library.js       saved-specimen library (IndexedDB) — the only image persistence
 js/ui.js            DOM rendering helpers
 fixtures/           canned API responses for mock mode
+icon.svg            the app icon (the master); favicon-32.png and
+                    apple-touch-icon.png are rasterised from it
+icon-android-*.png  192 and 512px Android icons, for the manifest
+manifest.webmanifest  makes the app installable; its scope is this folder
+scripts/android-icons.mjs  renders the Android icons from icon.svg
 ```
+
+The manifest is what lets Chrome offer **Install**; without one it says the
+app cannot be installed. Android masks a home-screen icon to a circle or
+squircle, so the Android icons show the mark scaled down on the full-bleed
+ground until its furthest ink is 0.355 of the width from the centre, inside
+Android's safe circle of 0.40. After changing `icon.svg`, regenerate them with
+`node scripts/android-icons.mjs` (needs Playwright).
 
 ## Non-goals (v0)
 

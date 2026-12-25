@@ -90,7 +90,7 @@ const KIND = { key: 'key', region: 'key', model: 'key', 'no-free': 'key', daily:
 
 // parts: generateContent parts. schema: responseSchema object.
 async function generateContent(parts, schema) {
-  const key = loadKey();
+  const key = loadKey('rockid');
   if (!key) throw new ApiError('key', 'No API key saved. Add one in Settings.');
   try {
     return await createGemini({ apiKey: key, model: activeModel() }).json(parts, schema, { temperature: 0.2 });

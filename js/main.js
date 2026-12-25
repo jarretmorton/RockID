@@ -36,10 +36,10 @@ import * as ui from './ui.js';
 const $ = (id) => document.getElementById(id);
 
 // App version — single source of truth, shown in the header. Bump on release.
-export const APP_VERSION = '0.8.1';
+export const APP_VERSION = '0.9.0';
 
 // The key is shared with DinnerCart and Addonaut (gemini.js).
-const hasApiKey = () => Boolean(loadKey());
+const hasApiKey = () => Boolean(loadKey('rockid'));
 
 // --- Session state (in memory only; never persisted) -------------------------
 let session = null;
@@ -111,7 +111,7 @@ function boot() {
   // Opened from "Copy setup link" on another device: keep its key and model.
   const fromLink = readSetupLink(location.hash);
   if (fromLink) {
-    if (fromLink.g) saveKey(fromLink.g);
+    if (fromLink.g) saveKey(fromLink.g, 'rockid');
     if (fromLink.m) saveModel('rockid', fromLink.m);
     history.replaceState(null, '', `${location.pathname}${location.search}`);
   }
@@ -163,7 +163,7 @@ function wireSetup() {
       note: TEXT.copyHint('Rock ID'),
       make: () => {
         const model = activeModel();
-        return makeSetupLink(`${location.origin}${location.pathname}`, { g: loadKey(), m: model === DEFAULT_MODEL ? '' : model });
+        return makeSetupLink(`${location.origin}${location.pathname}`, { g: loadKey('rockid'), m: model === DEFAULT_MODEL ? '' : model });
       },
     },
     mock: MOCK_MODE ? 'Mock mode is on (?mock=1): no request sent.' : '',

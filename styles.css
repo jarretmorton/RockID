@@ -183,8 +183,10 @@ code { background: var(--sand-2); padding: 1px 5px; border-radius: 4px; font-siz
 /* Settings → Gemini, built by gemini.js (mountSettings). */
 .gemini-head { margin: 0 0 8px; font-size: 1.25rem; }
 .gemini-block .key-mask { margin: 10px 0 8px; font-family: inherit; font-size: 1rem; font-weight: 700; letter-spacing: 0; }
-.key-message { margin: 10px 0 0; }
+.key-message { margin: 10px 0 12px; }
 .key-message:empty { display: none; }
+.gemini-row { flex-wrap: nowrap; }
+.gemini-row > * { flex: 1 1 0; min-width: 0; }
 .gemini-block .model-current:empty { display: none; }
 
 /* ---- Status lines ---- */

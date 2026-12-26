@@ -122,8 +122,9 @@ available in the EEA, UK, or Switzerland**.
   to remove it immediately.
 - **Settings → Library backup** saves every specimen, photos included, to one
   file. The file is not encrypted, and it never holds your key. **Restore from
-  backup** adds the specimens that aren't on this device, after asking, and
-  leaves the rest alone, so the same file also moves a library to another device.
+  backup** puts the library back exactly as it was in the file: it says what
+  comes back, what changes and what is deleted, asks, then does all of it or
+  none. The same file also moves a library to another device.
 - The JSON session export contains a SHA-256 **hash** of the image, not the
   image itself.
 

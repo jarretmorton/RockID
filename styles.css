@@ -228,6 +228,7 @@ code { background: var(--panel); padding: 1px 5px; border-radius: 4px; font-size
 #backup-settings { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--rule); }
 .backup-row > .primary-btn, .backup-row > .secondary-btn { flex: 1 1 auto; width: auto; }
 .backup-block .confirm-box { margin-bottom: 16px; }
+.confirm-box .backup-row > button { flex: 1 1 0; }
 .backup-block .confirm-box p { margin: 0; }
 .about { margin-top: 28px; border-top: 1px solid var(--rule); }
 .about summary { padding: 14px 0; font-size: 1.25rem; font-weight: 700; }

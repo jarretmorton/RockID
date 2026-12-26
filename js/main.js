@@ -21,7 +21,7 @@ import {
   readSetupLink,
   mountSettings,
 } from './gemini.js';
-import { deviceLibrary, mountBackup } from './backup.js';
+import { deviceLibrary, mountBackup, replaceStore } from './backup.js';
 import { requestPersistence } from './storage.js';
 import { PROMPT_VERSION } from './prompts.js';
 import {
@@ -181,14 +181,14 @@ function wireSetup() {
     app: 'rockid',
     cls: {
       section: 'backup-block', heading: 'gemini-head', intro: 'lede', row: 'row', save: 'primary-btn', go: 'secondary-btn',
-      quiet: 'secondary-btn', confirm: 'confirm-box', message: 'key-message', hint: 'model-current',
+      drop: 'danger-btn', quiet: 'secondary-btn', confirm: 'confirm-box', message: 'key-message', hint: 'model-current',
     },
     intro: 'Back up and restore every specimen, photos included, with one file.',
     ...deviceLibrary({
       key: 'specimens',
       noun: 'specimen',
       list: listSpecimens,
-      save: saveSpecimen,
+      replace: (items) => replaceStore('rockid-library', 'specimens', items), // library.js's database
       valid: (s) => typeof s.timestamp === 'string'
         && (s.image_data_url == null || /^data:image\//.test(s.image_data_url)),
     }),

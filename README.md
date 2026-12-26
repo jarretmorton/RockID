@@ -94,6 +94,9 @@ DinnerCart and Addonaut. Change it in one repo, then copy it to the other two.
 - **Copy link** copies a link that sets RockID up on another device: the
   key, and the model if it isn't the default, ride in the part after `#`, which
   browsers never send to a server.
+  Open it on the other device, or paste it into **Setup link** there and tap
+  **Use link** (an installed app has no address bar). It asks before replacing
+  a different key.
 - **Errors** say what to do: the daily limit and when it resets (midnight
   Pacific), a model with no free allowance, a refused key. Google's own words
   are under **Details**. A per-minute limit or an overloaded server is waited

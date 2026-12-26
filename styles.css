@@ -20,7 +20,18 @@
   --mineral:    #6a6f97;
 
   --radius: 12px;
-  --touch: 52px;           /* min touch target height */
+
+  /* One set of sizes, shared with the other apps (see the style guide). Never
+     write a new number: these are the only text, button and icon sizes, apart
+     from the test answers, which stay large for use outdoors. */
+  --fs-xs: 0.6875rem;      /* 11px: version, badges */
+  --fs-sm: 0.75rem;        /* 12px: small details */
+  --fs-md: 0.875rem;       /* 14px: buttons, fields, field names, help, messages */
+  --fs-lg: 1rem;           /* 16px: reading text, card titles */
+  --fs-xl: 1.25rem;        /* 20px: app name, headings */
+  --fs-2xl: 1.5rem;        /* 24px: page titles */
+  --btn-md: 36px;          /* most buttons */
+  --btn-lg: 44px;          /* fields, a button beside one, a screen's main action */
   --maxw: 640px;
 
   /* What the page is drawn with. The colours above never change; these do in
@@ -35,7 +46,9 @@
   --link: var(--iron-deep);
   --edge: var(--iron);
   --hot: #efe6d6;
-  --bad-bg: #f3ddd2;
+  --bad-bg: #f6dcd6;
+  --red: #a82a1c;          /* deleting: outline and text */
+  --red-solid: #b3301f;    /* deleting: the final yes */
   --good-bg: #e4ecda;
   --good-ink: #33481f;
   --good-line: #c7d4b3;
@@ -55,7 +68,8 @@
   --link: #f0a27c;
   --edge: #d9774a;
   --hot: #353a3f;
-  --bad-bg: #43281d;
+  --bad-bg: #43241f;
+  --red: #f79a8b;
   --good-bg: #2b3524;
   --good-ink: #cfe0b8;
   --good-line: #4b5c3d;
@@ -78,7 +92,7 @@ body {
   color: var(--ink);
   background: var(--bg);
   line-height: 1.5;
-  font-size: 17px;
+  font-size: var(--fs-lg);
   /* subtle rock-grain texture without an external asset */
   background-image:
     radial-gradient(circle at 20% 10%, rgba(0,0,0,0.03) 0 1px, transparent 1px),
@@ -106,33 +120,27 @@ body {
   margin: 0 auto;
   padding: 12px 16px;
 }
-/* Kept inline rather than flexed so .header-left's baseline alignment still
-   lines the version tag up with the wordmark; an SVG in a flex row has no
-   baseline and drags the tag out of position. */
-/* Sized and aligned against the wordmark by measuring the mark's visible INK
-   — the bracket pixels — not its SVG box. The brackets sit inset inside the
-   box, so a 28px box drew a 23.25px frame against a 21px wordmark and
-   overhung it by ~1.1px top and bottom even when perfectly centred. At 25px
-   the frame is 20.8px, flush with the wordmark, and -0.38em centres it to
-   within 0.2px. */
-.logo-mark { width: 25px; height: 25px; vertical-align: -0.38em; }
 .header-left { display: flex; align-items: center; min-width: 0; }
 /* Icon, name and version are one button that reloads the app. */
 .brand-btn {
-  background: none; border: none; cursor: pointer; padding: 8px 4px 8px 0; min-height: 44px;
+  display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; max-width: 100%;
+  background: none; border: none; cursor: pointer;
   color: var(--quartz); text-align: left; white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
 }
-.brand-name { font-weight: 700; font-size: 1.15rem; letter-spacing: 0.02em; }
+.logo-mark { flex: none; }
+/* Name and version are one line of text, so they share a baseline. */
+.brand-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.brand-name { font-weight: 700; font-size: var(--fs-xl); }
 /* Brighter than --stone, which was hard to read on slate. */
-.version-tag { color: #b9bec4; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.02em; margin-left: 2px; }
+.version-tag { color: #b9bec4; font-size: var(--fs-xs); letter-spacing: 0.02em; }
 .header-actions { display: flex; align-items: center; gap: 2px; }
 /* Page buttons: line icons; the current page is a soft rust pill with a bold
    label, so it never relies on colour alone (aria-current says it too). */
 .nav-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   min-width: 44px; min-height: 44px; padding: 0 11px; border: none; border-radius: 999px;
-  background: transparent; color: #d9dcdf; font: inherit; font-size: 0.9rem; cursor: pointer;
+  background: transparent; color: #d9dcdf; font: inherit; font-size: var(--fs-md); cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 .nav-btn[aria-current="page"] { background: #5b3a2a; color: #ffc3a1; font-weight: 700; }
@@ -146,39 +154,56 @@ body {
    up. Matches the tagline Addonaut shows under its own header row. */
 .app-tagline {
   max-width: var(--maxw); margin: 0 auto; padding: 12px 16px 0;
-  color: var(--dim); font-size: 0.9rem;
+  color: var(--ink-2); font-size: var(--fs-md);
 }
 
-.model-current { margin: 0 0 8px; color: var(--ink-2); font-size: 0.95rem; }
+.model-current { margin: 0 0 8px; color: var(--ink-2); font-size: var(--fs-md); }
 .key-actions + .model-current { margin-top: 12px; }
 
 /* ---- Layout ---- */
 #app { max-width: var(--maxw); margin: 0 auto; padding: 20px 16px 64px; }
 .screen { animation: fade 0.2s ease; }
 .screen-center { text-align: center; padding-top: 18vh; }
-h1 { font-size: 1.6rem; margin: 0.2em 0 0.5em; letter-spacing: -0.01em; }
-h2 { font-size: 1.3rem; }
-.lede { color: var(--ink-2); margin-top: 0; }
+h1 { font-size: var(--fs-2xl); margin: 0.2em 0 0.5em; letter-spacing: -0.01em; }
+h2 { font-size: var(--fs-xl); }
+.lede { color: var(--ink-2); margin-top: 0; font-size: var(--fs-md); }
 
 /* ---- Buttons ---- */
 button { font: inherit; }
 .primary-btn, .secondary-btn, .danger-btn {
-  display: block; width: 100%; min-height: var(--touch);
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 6px;
+  width: 100%; min-height: var(--btn-md); font-size: var(--fs-md); line-height: 1.3;
   border-radius: var(--radius); border: 2px solid transparent;
-  font-weight: 700; cursor: pointer; margin-top: 16px; padding: 12px 16px;
+  font-weight: 700; cursor: pointer; margin-top: 16px; padding: 3px 14px;
+}
+/* A screen's main action, and what sits with it. */
+.big { min-height: var(--btn-lg); }
+/* Buttons shorter than 44px take taps up to 44px high, by an invisible area
+   around them. It stops 3px out at the sides, so keep buttons 6px apart. */
+.primary-btn::after, .secondary-btn::after, .danger-btn::after, .theme-picker button::after {
+  content: ''; position: absolute; top: 50%; left: -3px; right: -3px;
+  height: max(100%, 44px); transform: translateY(-50%);
 }
 .primary-btn { background: var(--iron); color: var(--quartz); }
 .primary-btn:hover { background: var(--iron-deep); }
 .primary-btn:disabled { background: var(--stone); cursor: not-allowed; opacity: 0.7; }
 .secondary-btn { background: var(--card); color: var(--ink); border-color: var(--rule); }
 .secondary-btn:hover { background: var(--panel); }
-.danger-btn { background: transparent; color: var(--link); border-color: var(--link); }
-.link-btn { background: none; border: none; cursor: pointer; color: var(--link); font-weight: 600; padding: 8px; }
+/* Deleting: a red outline to ask, solid red for the final yes. */
+.danger-btn { background: transparent; color: var(--red); border-color: var(--red); }
+.danger-btn:disabled, .secondary-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.confirm-box .danger-btn { background: var(--red-solid); color: #fff; border-color: var(--red-solid); }
+.link-btn { background: none; border: none; cursor: pointer; color: var(--link); font-weight: 600; font-size: var(--fs-md); padding: 8px; min-height: 44px; }
+#library-back-btn { padding-left: 0; }
 .link-btn.subtle { color: var(--dim); font-weight: 500; display: block; margin: 20px auto 0; }
 .row { display: flex; gap: 12px; }
 .row > * { margin-top: 16px; }
 /* .danger-btn flexes too, so the three key buttons come out the same width. */
 .row > .primary-btn, .row > .secondary-btn, .row > .danger-btn, .row > .btn-as-link { flex: 1; }
+
+/* A specimen's main action has a row to itself, so no label wraps. */
+.detail-actions { flex-wrap: wrap; }
+.detail-actions > .primary-btn { flex: 1 0 100%; margin-bottom: -4px; }
 
 /* An <a> that has to sit in a button row without looking like a link. */
 .btn-as-link {
@@ -186,25 +211,25 @@ button { font: inherit; }
   text-align: center; text-decoration: none;
 }
 /* Get a key / Save key / Forget key, same size, in that order. Wrapping keeps
-   three 52px targets usable on a narrow phone instead of crushing them. */
+   three buttons usable on a narrow phone instead of crushing them. */
 .key-actions { flex-wrap: wrap; }
 .key-actions > * { flex: 1 1 30%; min-width: 8.5rem; }
 
 /* ---- Destructive-action confirm ---- */
 .confirm-box {
   margin-top: 16px; padding: 12px 14px;
-  background: var(--bad-bg); border: 2px solid var(--link); border-radius: var(--radius);
+  background: var(--bad-bg); border: 2px solid var(--red); border-radius: var(--radius);
 }
-.confirm-text { margin: 0; font-weight: 600; color: var(--link); }
+.confirm-box p { margin: 0; font-size: var(--fs-md); }
 .confirm-box .row > * { margin-top: 12px; }
 
 /* Visible keyboard focus everywhere. */
 :focus-visible { outline: 3px solid var(--edge); outline-offset: 2px; border-radius: 4px; }
 
 /* ---- Forms ---- */
-.field-label { font-weight: 700; font-size: 0.95rem; display: block; margin: 16px 0 6px; }
+.field-label { font-size: var(--fs-md); color: var(--ink-2); display: block; margin: 16px 0 6px; }
 .text-input {
-  width: 100%; padding: 12px 14px; font: inherit; color: var(--ink);
+  width: 100%; min-height: var(--btn-lg); padding: 8px 12px; font: inherit; font-size: var(--fs-md); color: var(--ink);
   background: var(--card); border: 2px solid var(--rule); border-radius: var(--radius);
 }
 .text-input:focus { border-color: var(--edge); outline: none; }
@@ -214,44 +239,48 @@ code { background: var(--panel); padding: 1px 5px; border-radius: 4px; font-size
 .steps { padding-left: 1.2em; }
 .steps li { margin: 6px 0; }
 .fine-print, .tips, .q-why { margin-top: 20px; }
-.fine-print summary, .tips summary, .q-why summary { cursor: pointer; font-weight: 600; }
-.fine-print ul, .tips ul { color: var(--ink-2); font-size: 0.95rem; }
+.fine-print summary, .tips summary, .q-why summary { cursor: pointer; font-weight: 600; font-size: var(--fs-md); padding: 11px 0; }
+.fine-print ul, .tips ul { color: var(--ink-2); font-size: var(--fs-md); margin-top: 0; }
 /* Settings: Appearance. */
-.theme-picker { display: flex; margin: 0 0 8px; border: 2px solid var(--rule); border-radius: var(--radius); overflow: hidden; background: var(--card); }
-.theme-picker button { flex: 1; min-height: 48px; border: 0; background: none; color: var(--ink); font-weight: 600; cursor: pointer; }
+.theme-picker { display: flex; margin: 0 0 8px; border: 2px solid var(--rule); border-radius: var(--radius); background: var(--card); }
+.theme-picker button { position: relative; flex: 1; min-height: var(--btn-md); font-size: var(--fs-md); border: 0; background: none; color: var(--ink); font-weight: 600; cursor: pointer; }
 .theme-picker button + button { border-left: 2px solid var(--rule); }
+.theme-picker button:first-child { border-radius: 10px 0 0 10px; }
+.theme-picker button:last-child { border-radius: 0 10px 10px 0; }
+.theme-picker button::after { left: 0; right: 0; }
 .theme-picker button[aria-pressed="true"] { background: var(--iron); color: var(--quartz); font-weight: 700; }
 .theme-picker button:focus-visible { outline-offset: -4px; }
 #gemini-settings { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--rule); }
 /* Start is only as wide as its word, as in Addonaut. */
-#setup-continue-btn { width: auto; padding: 12px 22px; }
+#setup-continue-btn { width: auto; padding: 3px 22px; }
 #backup-settings { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--rule); }
 .backup-row > .primary-btn, .backup-row > .secondary-btn { flex: 1 1 auto; width: auto; }
+/* The line under a row of buttons never touches them. */
+.backup-block > .backup-row, .gemini-link { margin-bottom: 10px; }
 .backup-block .confirm-box { margin-bottom: 16px; }
 .confirm-box .backup-row > button { flex: 1 1 0; }
-.backup-block .confirm-box p { margin: 0; }
 .about { margin-top: 28px; border-top: 1px solid var(--rule); }
-.about summary { padding: 14px 0; font-size: 1.25rem; font-weight: 700; }
-.about h2 { margin: 16px 0 0; font-size: 1rem; }
-.about p { margin: 0; }
-.key-mask { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 1.15rem; letter-spacing: 0.05em; }
+.about summary { padding: 14px 0; font-size: var(--fs-xl); font-weight: 700; }
+.about h2 { margin: 16px 0 6px; font-size: var(--fs-lg); }
+.about p { margin: 0; font-size: var(--fs-md); }
 /* Settings → Gemini, built by gemini.js (mountSettings). */
-.gemini-head { margin: 0 0 8px; font-size: 1.25rem; }
-.gemini-block .key-mask { margin: 10px 0 8px; font-family: inherit; font-size: 1rem; font-weight: 700; letter-spacing: 0; }
-.key-message { margin: 10px 0 12px; }
+.gemini-head { margin: 0 0 8px; font-size: var(--fs-xl); }
+.gemini-block .key-mask { margin: 10px 0 8px; font-size: var(--fs-md); font-weight: 700; }
+.gemini-block .steps, .gemini-block .test-results { font-size: var(--fs-md); }
+.key-message { margin: 10px 0 12px; font-size: var(--fs-md); }
 .key-message:empty { display: none; }
 .gemini-row { flex-wrap: nowrap; }
 .gemini-row > * { flex: 1 1 0; min-width: 0; }
 .gemini-link > .text-input { flex: 1 1 auto; width: auto; min-width: 0; margin-top: 0; }
-.gemini-link > .secondary-btn { flex: 0 0 auto; width: auto; min-width: 0; margin-top: 0; }
+.gemini-link > .secondary-btn { min-height: var(--btn-lg); flex: 0 0 auto; width: auto; min-width: 0; margin-top: 0; }
 .gemini-link { flex-wrap: nowrap; }
 .gemini-link + .confirm-box { margin-bottom: 16px; }
 .gemini-block .model-current:empty { display: none; }
 
 /* ---- Status lines ---- */
-.status { padding: 10px 12px; border-radius: 8px; margin: 12px 0 0; font-weight: 600; }
+.status { padding: 10px 12px; border-radius: 8px; margin: 12px 0 0; font-weight: 600; font-size: var(--fs-md); }
 .status-ok  { background: var(--good-bg); color: var(--good-ink); }
-.status-err { background: var(--bad-bg); color: var(--link); }
+.status-err { background: var(--bad-bg); color: var(--red); }
 .status-info{ background: var(--panel); color: var(--ink-2); }
 .error-box { margin-bottom: 20px; }
 
@@ -259,16 +288,19 @@ code { background: var(--panel); padding: 1px 5px; border-radius: 4px; font-size
 .dropzone {
   display: block; border: 2px dashed var(--dim); border-radius: var(--radius);
   background: var(--panel); padding: 32px 16px; text-align: center; cursor: pointer;
-  color: var(--ink-2); font-weight: 600; transition: border-color 0.15s, background 0.15s;
+  color: var(--ink-2); font-size: var(--fs-md); font-weight: 600; transition: border-color 0.15s, background 0.15s;
 }
 .dropzone-over { border-color: var(--edge); background: var(--hot); }
 .dropzone-inner { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.dropzone-icon { font-size: 2.4rem; }
+/* Line icons (icons.js): 16px in buttons and text, larger where they stand alone. */
+.icon { flex: none; }
+.dropzone-icon .icon { display: block; width: 40px; height: 40px; }
 #preview-wrap { margin: 16px 0 0; }
 #preview-img { width: 100%; border-radius: var(--radius); border: 1px solid var(--rule); display: block; }
 
 /* ---- Candidate cards (field-guide specimen entries) ---- */
-.quality-note { background: var(--panel); border-left: 4px solid var(--sedimentary); padding: 10px 12px; border-radius: 0 8px 8px 0; font-size: 0.95rem; }
+.quality-note { background: var(--panel); border-left: 4px solid var(--sedimentary); padding: 10px 12px; border-radius: 0 8px 8px 0; font-size: var(--fs-md); }
+.quality-note .icon { vertical-align: -3px; margin-right: 4px; }
 .cards { display: flex; flex-direction: column; gap: 14px; margin-top: 8px; }
 .card {
   background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius);
@@ -281,16 +313,16 @@ code { background: var(--panel); padding: 1px 5px; border-radius: 4px; font-size
 .card-rank {
   width: 28px; height: 28px; flex: none; border-radius: 50%;
   background: var(--slate); color: var(--quartz); display: grid; place-items: center;
-  font-weight: 700; font-size: 0.9rem;
+  font-weight: 700; font-size: var(--fs-md);
 }
-.card-name { margin: 0; flex: 1; font-size: 1.2rem; }
-.badge { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #fff; padding: 3px 8px; border-radius: 20px; }
+.card-name { margin: 0; flex: 1; font-size: var(--fs-lg); }
+.badge { font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #fff; padding: 3px 8px; border-radius: 20px; }
 .badge-igneous { background: var(--igneous); }
 .badge-sedimentary { background: var(--sedimentary); }
 .badge-metamorphic { background: var(--metamorphic); }
 .badge-mineral { background: var(--mineral); }
 .evidence { margin: 10px 0 0; }
-.confused { margin: 8px 0 0; font-size: 0.9rem; color: var(--dim); }
+.confused { margin: 8px 0 0; font-size: var(--fs-md); color: var(--dim); }
 
 /* ---- Confidence: sediment-layer fill (signature element) ---- */
 .conf { margin-top: 12px; }
@@ -306,16 +338,16 @@ code { background: var(--panel); padding: 1px 5px; border-radius: 4px; font-size
     var(--link) 10px, var(--link) 11px
   );
 }
-.conf-label { display: block; font-size: 0.85rem; font-weight: 700; color: var(--ink-2); margin-top: 4px; letter-spacing: 0.02em; text-transform: capitalize; }
+.conf-label { display: block; font-size: var(--fs-sm); font-weight: 700; color: var(--ink-2); margin-top: 4px; letter-spacing: 0.02em; text-transform: capitalize; }
 
 /* ---- Diagnostics ---- */
-.q-progress { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim); font-weight: 700; }
+.q-progress { font-size: var(--fs-sm); text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim); font-weight: 700; }
 .q-text { margin: 4px 0 8px; }
 .q-howto { color: var(--ink-2); background: var(--panel); padding: 10px 12px; border-radius: 8px; }
 .answers { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; }
 .answer-btn {
-  min-height: 60px; border-radius: var(--radius); border: 2px solid var(--ink);
-  background: var(--card); color: var(--ink); font-weight: 700; font-size: 1.05rem; cursor: pointer;
+  min-height: 60px; /* larger than the common sizes, on purpose: tapped outdoors */ border-radius: var(--radius); border: 2px solid var(--ink);
+  background: var(--card); color: var(--ink); font-weight: 700; font-size: var(--fs-lg); cursor: pointer;
   transition: transform 0.08s, background 0.12s;
 }
 .answer-btn:hover { background: var(--panel); }
@@ -324,13 +356,13 @@ code { background: var(--panel); padding: 1px 5px; border-radius: 4px; font-size
 
 /* ---- Verdict ---- */
 .verdict-head { background: var(--slate); color: var(--quartz); padding: 20px; border-radius: var(--radius); }
-.verdict-kicker { margin: 0; font-size: 0.8rem; letter-spacing: 0.12em; color: var(--sand); font-weight: 700; }
-.verdict-name { margin: 4px 0 12px; font-size: 1.9rem; }
+.verdict-kicker { margin: 0; font-size: var(--fs-sm); letter-spacing: 0.12em; color: var(--sand); font-weight: 700; }
+.verdict-name { margin: 4px 0 12px; font-size: var(--fs-2xl); }
 .verdict-head .conf-bar { background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.2); }
 .verdict-head .conf-label { color: var(--sand); }
-.verdict-reasoning { font-size: 1.05rem; }
+.verdict-reasoning { font-size: var(--fs-lg); }
 .panel { border-radius: var(--radius); padding: 14px 16px; margin-top: 14px; border: 1px solid var(--rule); }
-.panel h3 { margin: 0 0 6px; font-size: 1rem; }
+.panel h3 { margin: 0 0 6px; font-size: var(--fs-lg); }
 .panel p { margin: 0; }
 .panel-runner { background: var(--panel); }
 .panel-confirm { background: var(--good-bg); border-color: var(--good-line); }
@@ -343,14 +375,15 @@ code { background: var(--panel); padding: 1px 5px; border-radius: 4px; font-size
 .test-results li { margin: 6px 0; }
 .test-results details { margin: 2px 0 0 1.6em; color: var(--ink-2); }
 .test-results summary { cursor: pointer; padding: 11px 0; }
-.test-results code { white-space: pre-wrap; word-break: break-word; font-size: 0.8rem; }
+.test-results code { white-space: pre-wrap; word-break: break-word; font-size: var(--fs-sm); }
 .advanced { margin-top: 20px; }
-.advanced summary { cursor: pointer; font-weight: 600; padding: 11px 0; }
-.raw-debug pre { white-space: pre-wrap; word-break: break-word; background: var(--slate); color: var(--sand); padding: 12px; border-radius: 8px; max-height: 40vh; overflow: auto; font-size: 0.8rem; }
+.advanced summary { cursor: pointer; font-weight: 600; font-size: var(--fs-md); padding: 11px 0; }
+.raw-debug pre { white-space: pre-wrap; word-break: break-word; background: var(--slate); color: var(--sand); padding: 12px; border-radius: 8px; max-height: 40vh; overflow: auto; font-size: var(--fs-sm); }
 
 /* ---- Library ---- */
-.empty { text-align: center; color: var(--dim); padding: 32px 12px; }
-.empty-icon { font-size: 2.6rem; margin: 0 0 8px; color: var(--rule); }
+.empty { text-align: center; color: var(--ink-2); font-size: var(--fs-md); padding: 32px 12px; }
+.empty-icon .icon { width: 40px; height: 40px; color: var(--dim); }
+.empty .primary-btn { width: auto; margin: 0 auto; padding: 3px 22px; }
 .lib-grid {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 14px; margin-top: 8px;
@@ -362,17 +395,18 @@ code { background: var(--panel); padding: 1px 5px; border-radius: 4px; font-size
 }
 .lib-card:hover { border-color: var(--edge); }
 .lib-thumb { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: var(--panel); }
-.lib-thumb-empty { display: grid; place-items: center; font-size: 2rem; color: var(--rule); }
+.lib-thumb-empty { display: grid; place-items: center; color: var(--dim); }
+.lib-thumb-empty .icon { width: 40px; height: 40px; }
 .lib-meta { padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
-.lib-name { font-weight: 700; font-size: 1.05rem; }
-.lib-sub { font-size: 0.85rem; color: var(--link); font-weight: 600; text-transform: capitalize; }
-.lib-date { font-size: 0.8rem; color: var(--dim); }
+.lib-name { font-weight: 700; font-size: var(--fs-lg); }
+.lib-sub { font-size: var(--fs-md); color: var(--link); font-weight: 600; text-transform: capitalize; }
+.lib-date { font-size: var(--fs-sm); color: var(--dim); }
 
 .detail-figure { margin: 0 0 16px; }
 .detail-figure img { width: 100%; border-radius: var(--radius); border: 1px solid var(--rule); display: block; }
-.detail-foot { font-size: 0.8rem; color: var(--dim); margin-top: 16px; word-break: break-word; }
+.detail-foot { font-size: var(--fs-sm); color: var(--dim); margin-top: 16px; word-break: break-word; }
 .answer-log { list-style: none; padding: 0; margin: 0; }
-.answer-log li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--rule); }
+.answer-log li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; font-size: var(--fs-md); border-bottom: 1px solid var(--rule); }
 .answer-log li:last-child { border-bottom: none; }
 .al-q { color: var(--ink-2); }
 .al-a { font-weight: 700; white-space: nowrap; }
@@ -390,8 +424,20 @@ code { background: var(--panel); padding: 1px 5px; border-radius: 4px; font-size
   * { animation: none !important; transition: none !important; }
 }
 
-/* Slightly roomier on wider screens, but stays a single column field guide. */
-@media (min-width: 560px) {
-  body { font-size: 18px; }
-  h1 { font-size: 1.9rem; }
+/* With a mouse, only the page under the banner scrolls, with a slim scrollbar,
+   like the other apps. Phones keep the browser's own scrolling, so its address
+   bar still slides away. scroller() in main.js finds whichever one scrolls. */
+@media (hover: hover) and (pointer: fine) {
+  body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+  .app-header { flex-shrink: 0; }
+  /* The scrollbar's 8px come off the right, so the column stays under the banner's. */
+  #page { flex: 1; min-height: 0; overflow-y: scroll; padding-left: 8px; }
+  #page:focus { outline: none; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--panel); }
+  ::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--dim); }
+  @supports not selector(::-webkit-scrollbar) {
+    * { scrollbar-width: thin; scrollbar-color: var(--rule) var(--panel); }
+  }
 }

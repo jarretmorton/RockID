@@ -15,7 +15,10 @@ import {
   DEFAULT_MODEL,
   TEXT,
   loadKey,
+  saveKey,
+  saveModel,
   makeSetupLink,
+  readSetupLink,
   mountSettings,
 } from './gemini.js';
 import { deviceLibrary, mountBackup, replaceStore } from './backup.js';
@@ -35,7 +38,7 @@ import { mountTheme } from './theme.js';
 const $ = (id) => document.getElementById(id);
 
 // App version — single source of truth, shown in the header. Bump on release.
-export const APP_VERSION = '0.14.0';
+export const APP_VERSION = '0.13.0';
 
 // The key is shared with DinnerCart and Addonaut (gemini.js).
 const hasApiKey = () => Boolean(loadKey('rockid'));
@@ -108,8 +111,13 @@ function boot() {
 
   session = freshSession();
 
-  window.addEventListener('hashchange', openSetupLink);
-  if (openSetupLink()) return;
+  // Opened from "Copy setup link" on another device: keep its key and model.
+  const fromLink = readSetupLink(location.hash);
+  if (fromLink) {
+    if (fromLink.g) saveKey(fromLink.g, 'rockid');
+    if (fromLink.m) saveModel('rockid', fromLink.m);
+    history.replaceState(null, '', `${location.pathname}${location.search}`);
+  }
 
   if (MOCK_MODE || hasApiKey()) {
     show('screen-capture');
@@ -117,18 +125,6 @@ function boot() {
     renderSetup();
     show('screen-setup');
   }
-}
-
-// Opened from "Copy link" on another device, at the start or in a tab already
-// open: Settings says what was saved, or asks before replacing a different key.
-function openSetupLink() {
-  const { hash } = location;
-  if (!hash.startsWith('#setup=')) return false;
-  history.replaceState(null, '', `${location.pathname}${location.search}`); // it holds the key
-  renderSetup();
-  show('screen-setup');
-  geminiSettings.useLink(hash);
-  return true;
 }
 
 // --- Header ------------------------------------------------------------------

@@ -179,6 +179,10 @@ code { background: var(--sand-2); padding: 1px 5px; border-radius: 4px; font-siz
 .fine-print, .tips, .q-why { margin-top: 20px; }
 .fine-print summary, .tips summary, .q-why summary { cursor: pointer; font-weight: 600; }
 .fine-print ul, .tips ul { color: var(--slate-2); font-size: 0.95rem; }
+.about { margin-top: 28px; border-top: 1px solid var(--line); }
+.about summary { padding: 14px 0; font-size: 1.25rem; font-weight: 700; }
+.about h2 { margin: 16px 0 0; font-size: 1rem; }
+.about p { margin: 0; }
 .key-mask { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 1.15rem; letter-spacing: 0.05em; }
 /* Settings → Gemini, built by gemini.js (mountSettings). */
 .gemini-head { margin: 0 0 8px; font-size: 1.25rem; }

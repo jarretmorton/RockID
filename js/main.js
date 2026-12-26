@@ -31,11 +31,12 @@ import {
 } from './library.js';
 import * as ui from './ui.js';
 import { mountTheme } from './theme.js';
+import { fillIcons } from './icons.js';
 
 const $ = (id) => document.getElementById(id);
 
 // App version — single source of truth, shown in the header. Bump on release.
-export const APP_VERSION = '0.15.0';
+export const APP_VERSION = '0.16.0';
 
 // The key is shared with DinnerCart and Addonaut (gemini.js).
 const hasApiKey = () => Boolean(loadKey('rockid'));
@@ -77,6 +78,9 @@ const SCREENS = [
 // Which header button each screen belongs to; everything else is Identify.
 const PAGE_OF = { 'screen-setup': 'settings', 'screen-library': 'library', 'screen-library-detail': 'library' };
 
+// With a mouse only #page scrolls; on a phone the whole window does.
+const scroller = () => (getComputedStyle($('page')).overflowY === 'scroll' ? $('page') : window);
+
 function show(screenId) {
   for (const id of SCREENS) $(id).hidden = id !== screenId;
   const page = PAGE_OF[screenId] || 'identify';
@@ -85,7 +89,9 @@ function show(screenId) {
     if (b.dataset.page === page) b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
   });
-  window.scrollTo(0, 0);
+  scroller().scrollTo(0, 0);
+  // So the arrow keys and Page Down work at once.
+  if (scroller() !== window && !$('page').contains(document.activeElement)) $('page').focus({ preventScroll: true });
 }
 
 function showLoading(msg) {
@@ -98,6 +104,7 @@ function boot() {
   // Fire-and-forget: asks the browser not to evict the saved library.
   requestPersistence();
 
+  fillIcons();
   wireHeader();
   wireSetup();
   wireCapture();
@@ -131,6 +138,12 @@ function openSetupLink() {
   return true;
 }
 
+const goHome = () => {
+  const ready = MOCK_MODE || hasApiKey();
+  if (!ready) renderSetup();
+  show(ready ? 'screen-capture' : 'screen-setup');
+};
+
 // --- Header ------------------------------------------------------------------
 function wireHeader() {
   $('app-version').textContent = `v${APP_VERSION}`;
@@ -138,9 +151,7 @@ function wireHeader() {
   $('about-version').textContent = `RockID v${APP_VERSION}`;
   $('brand-btn').setAttribute('aria-label', `RockID v${APP_VERSION}. Reload`);
   $('brand-btn').addEventListener('click', () => location.reload());
-  $('home-btn').addEventListener('click', () => {
-    show(MOCK_MODE || hasApiKey() ? 'screen-capture' : 'screen-setup');
-  });
+  $('home-btn').addEventListener('click', goHome);
   $('settings-btn').addEventListener('click', () => {
     renderSetup();
     show('screen-setup');
@@ -162,7 +173,7 @@ function renderSetup() {
 function wireSetup() {
   geminiSettings = mountSettings($('gemini-settings'), {
     app: 'rockid',
-    appName: 'Rock ID',
+    appName: 'RockID',
     headingTag: 'h2',
     cls: {
       section: 'gemini-block', heading: 'gemini-head', intro: 'lede', steps: 'steps', label: 'field-label', input: 'text-input',
@@ -171,7 +182,7 @@ function wireSetup() {
       results: 'test-results', details: 'advanced',
     },
     setupLink: {
-      note: TEXT.copyHint('Rock ID'),
+      note: TEXT.copyHint('RockID'),
       make: () => {
         const model = activeModel();
         return makeSetupLink(`${location.origin}${location.pathname}`, { g: loadKey('rockid'), m: model === DEFAULT_MODEL ? '' : model });
@@ -391,7 +402,7 @@ function renderSaveState() {
   }
   removeBtn.hidden = false;
   status.replaceChildren(
-    ui.statusLine('Saved to this device automatically. Open it any time from the library (▤).', 'ok')
+    ui.statusLine('Saved to this device automatically. Open it any time from Library.', 'ok')
   );
 }
 
@@ -448,7 +459,7 @@ async function openLibrary() {
   } catch {
     /* IndexedDB unavailable (e.g. private mode) — show empty state */
   }
-  ui.renderLibrary($('library-out'), specimens, { onOpen: openSpecimen });
+  ui.renderLibrary($('library-out'), specimens, { onOpen: openSpecimen, onIdentify: goHome });
   show('screen-library');
 }
 

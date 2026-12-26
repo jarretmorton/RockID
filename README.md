@@ -155,7 +155,8 @@ js/gemini.js        Gemini client shared with DinnerCart and Addonaut: key, mode
 js/backup.js        Settings → Library backup, shared with DinnerCart and Addonaut
 js/prompts.js       ALL prompts + schemas + PROMPT_VERSION  (edit here)
 js/storage.js       asks the browser to keep stored data
-js/theme.js         Settings → Appearance: Light (the default), Dark or System, kept per device
+js/theme.js         Settings → Appearance: Light, Dark or System (the default), kept per device
+js/icons.js         the line icons used below the banner
 js/library.js       saved-specimen library (IndexedDB) — the only image persistence
 js/ui.js            DOM rendering helpers
 fixtures/           canned API responses for mock mode

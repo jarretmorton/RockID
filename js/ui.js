@@ -1,6 +1,8 @@
 // ui.js — DOM rendering helpers. All model-provided text is inserted via
 // textContent (never innerHTML) so a hostile/odd model response can't inject markup.
 
+import { icon } from './icons.js';
+
 // Tiny element builder. attrs may include: class, text, html (trusted only),
 // plus any DOM property or data-* / aria-* attribute.
 export function el(tag, attrs = {}, children = []) {
@@ -36,7 +38,7 @@ export function confirmBox({ question, yes, onYes }) {
   });
   const noBtn = el('button', { class: 'secondary-btn', type: 'button', text: 'Cancel', onclick: close });
   const box = el('div', { class: 'confirm-box', role: 'group', 'aria-label': question, hidden: true }, [
-    el('p', { class: 'confirm-text', text: question }),
+    el('p', { text: question }),
     el('div', { class: 'row' }, [yesBtn, noBtn]),
   ]);
   return {
@@ -80,7 +82,7 @@ export function renderCandidates(container, data) {
   clear(container);
 
   if (data.image_quality_feedback) {
-    container.append(el('p', { class: 'quality-note', text: `📷 ${data.image_quality_feedback}` }));
+    container.append(el('p', { class: 'quality-note' }, [icon('camera'), data.image_quality_feedback]));
   }
 
   const list = el('div', { class: 'cards' });
@@ -188,23 +190,24 @@ export function statusLine(text, kind = 'info') {
   return el('p', { class: `status status-${kind}`, text });
 }
 
-// Human-friendly date from an ISO timestamp, degrading gracefully.
+// "Dec 26", with the year only when it isn't this year.
 function shortDate(iso) {
-  try {
-    return new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
-  } catch {
-    return iso;
-  }
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso || '';
+  const year = d.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' };
+  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', ...year });
 }
 
-// Library grid. onOpen(id) fires when a specimen card is tapped.
-export function renderLibrary(container, specimens, { onOpen }) {
+// Library grid. onOpen(id) fires when a specimen card is tapped, onIdentify
+// from Identify another, or the empty library's Identify a rock.
+export function renderLibrary(container, specimens, { onOpen, onIdentify }) {
   clear(container);
   if (!specimens.length) {
     container.append(
       el('div', { class: 'empty' }, [
-        el('p', { class: 'empty-icon', text: '▤', 'aria-hidden': 'true' }),
+        el('p', { class: 'empty-icon' }, [icon('library')]),
         el('p', { text: 'No specimens yet. Every rock you identify is kept here automatically — identify one and it will show up.' }),
+        el('button', { class: 'primary-btn big', type: 'button', text: 'Identify a rock', onclick: onIdentify }),
       ])
     );
     return;
@@ -213,7 +216,7 @@ export function renderLibrary(container, specimens, { onOpen }) {
   specimens.forEach((s) => {
     const thumb = s.image_data_url
       ? el('img', { class: 'lib-thumb', src: s.image_data_url, alt: `Saved photo identified as ${s.name}` })
-      : el('div', { class: 'lib-thumb lib-thumb-empty', 'aria-hidden': 'true', text: '◆' });
+      : el('div', { class: 'lib-thumb lib-thumb-empty', 'aria-hidden': 'true' }, [icon('rock')]);
     const card = el('button', { class: 'lib-card', type: 'button', onclick: () => onOpen(s.id) }, [
       thumb,
       el('div', { class: 'lib-meta' }, [
@@ -224,7 +227,12 @@ export function renderLibrary(container, specimens, { onOpen }) {
     ]);
     grid.append(card);
   });
-  container.append(grid);
+  container.append(
+    grid,
+    el('div', { class: 'row' }, [
+      el('button', { class: 'secondary-btn', type: 'button', text: 'Identify another', onclick: onIdentify }),
+    ])
+  );
 }
 
 // Detail view for one saved specimen. Callbacks:
@@ -305,9 +313,9 @@ export function renderSpecimenDetail(container, s, { onDelete, onExport, onRedo,
     class: 'danger-btn', type: 'button', text: 'Delete',
     onclick: () => { deleteStatus.replaceChildren(); ask.open(deleteBtn); },
   });
-  const actions = el('div', { class: 'row' }, [
+  const actions = el('div', { class: 'row detail-actions' }, [
     s.image_data_url
-      ? el('button', { class: 'primary-btn', type: 'button', text: '↻ Re-identify', onclick: () => onRedo(s) })
+      ? el('button', { class: 'primary-btn big', type: 'button', onclick: () => onRedo(s) }, [icon('redo'), 'Re-identify'])
       : null,
     el('button', { class: 'secondary-btn', type: 'button', text: 'Download JSON', onclick: () => onExport(s) }),
     deleteBtn,

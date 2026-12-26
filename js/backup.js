@@ -11,7 +11,7 @@
 export const BACKUP_VERSION = 1;
 
 // The app names a file can carry, for saying whose backup was picked.
-const APP_NAMES = { dinnercart: 'DinnerCart', rockid: 'Rock ID', addonaut: 'Addonaut' };
+const APP_NAMES = { dinnercart: 'DinnerCart', rockid: 'RockID', addonaut: 'Addonaut' };
 
 export const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 

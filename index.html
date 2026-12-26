@@ -32,7 +32,16 @@
        claims none of the other apps on this origin. -->
   <link rel="manifest" href="manifest.webmanifest" />
 
-  <link rel="stylesheet" href="styles.css?v=0.11.0" />
+  <script>
+    // The theme before first paint (same key and rule as js/theme.js).
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('rockid.theme'); } catch (e) {}
+      var dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css?v=0.12.0" />
 </head>
 <body>
   <header class="app-header">
@@ -74,6 +83,9 @@
     <!-- 1. KEY SETUP / SETTINGS -->
     <section id="screen-setup" class="screen" hidden>
       <h1>Settings</h1>
+      <h2 id="appearance-title" class="gemini-head">Appearance</h2>
+      <div id="theme-picker" class="theme-picker" role="group" aria-labelledby="appearance-title"></div>
+      <p class="model-current">System follows this device's light or dark setting. Saved on this device only.</p>
       <!-- The Gemini section is built by gemini.js (mountSettings), the same in
            DinnerCart, Rock ID and Addonaut. -->
       <div id="gemini-settings"></div>
@@ -185,6 +197,6 @@
 
   </main>
 
-  <script type="module" src="js/main.js?v=0.11.0"></script>
+  <script type="module" src="js/main.js?v=0.12.0"></script>
 </body>
 </html>

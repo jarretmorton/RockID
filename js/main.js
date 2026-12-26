@@ -32,11 +32,12 @@ import {
   updateSpecimenNote,
 } from './library.js';
 import * as ui from './ui.js';
+import { mountTheme } from './theme.js';
 
 const $ = (id) => document.getElementById(id);
 
 // App version — single source of truth, shown in the header. Bump on release.
-export const APP_VERSION = '0.11.0';
+export const APP_VERSION = '0.12.0';
 
 // The key is shared with DinnerCart and Addonaut (gemini.js).
 const hasApiKey = () => Boolean(loadKey('rockid'));
@@ -128,6 +129,7 @@ function boot() {
 // --- Header ------------------------------------------------------------------
 function wireHeader() {
   $('app-version').textContent = `v${APP_VERSION}`;
+  mountTheme($('theme-picker'));
   $('about-version').textContent = `RockID v${APP_VERSION}`;
   $('brand-btn').setAttribute('aria-label', `RockID v${APP_VERSION}. Reload`);
   $('brand-btn').addEventListener('click', () => location.reload());

@@ -22,8 +22,45 @@
   --radius: 12px;
   --touch: 52px;           /* min touch target height */
   --maxw: 640px;
-  --ink: var(--slate);
+
+  /* What the page is drawn with. The colours above never change; these do in
+     the dark theme. The header band, badges and buttons look the same in both. */
   --bg: var(--sand);
+  --panel: var(--sand-2);
+  --card: var(--quartz);
+  --ink: var(--slate);
+  --ink-2: var(--slate-2);
+  --dim: var(--stone);
+  --rule: var(--line);
+  --link: var(--iron-deep);
+  --edge: var(--iron);
+  --hot: #efe6d6;
+  --bad-bg: #f3ddd2;
+  --good-bg: #e4ecda;
+  --good-ink: #33481f;
+  --good-line: #c7d4b3;
+  --note-bg: #f3ede2;
+  color-scheme: light;
+}
+
+/* data-theme is always the theme shown: see js/theme.js. */
+:root[data-theme="dark"] {
+  --bg: #1a1d20;
+  --panel: #2a2e32;
+  --card: #23272b;
+  --ink: #f0eadf;
+  --ink-2: #cdc6b9;
+  --dim: #a2a6a9;
+  --rule: #454a4f;
+  --link: #f0a27c;
+  --edge: #d9774a;
+  --hot: #353a3f;
+  --bad-bg: #43281d;
+  --good-bg: #2b3524;
+  --good-ink: #cfe0b8;
+  --good-line: #4b5c3d;
+  --note-bg: #332d23;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -109,10 +146,10 @@ body {
    up. Matches the tagline Addonaut shows under its own header row. */
 .app-tagline {
   max-width: var(--maxw); margin: 0 auto; padding: 12px 16px 0;
-  color: var(--stone); font-size: 0.9rem;
+  color: var(--dim); font-size: 0.9rem;
 }
 
-.model-current { margin: 0 0 8px; color: var(--slate-2); font-size: 0.95rem; }
+.model-current { margin: 0 0 8px; color: var(--ink-2); font-size: 0.95rem; }
 .key-actions + .model-current { margin-top: 12px; }
 
 /* ---- Layout ---- */
@@ -121,7 +158,7 @@ body {
 .screen-center { text-align: center; padding-top: 18vh; }
 h1 { font-size: 1.6rem; margin: 0.2em 0 0.5em; letter-spacing: -0.01em; }
 h2 { font-size: 1.3rem; }
-.lede { color: var(--slate-2); margin-top: 0; }
+.lede { color: var(--ink-2); margin-top: 0; }
 
 /* ---- Buttons ---- */
 button { font: inherit; }
@@ -133,11 +170,11 @@ button { font: inherit; }
 .primary-btn { background: var(--iron); color: var(--quartz); }
 .primary-btn:hover { background: var(--iron-deep); }
 .primary-btn:disabled { background: var(--stone); cursor: not-allowed; opacity: 0.7; }
-.secondary-btn { background: var(--quartz); color: var(--slate); border-color: var(--line); }
-.secondary-btn:hover { background: var(--sand-2); }
-.danger-btn { background: transparent; color: var(--iron-deep); border-color: var(--iron-deep); }
-.link-btn { background: none; border: none; cursor: pointer; color: var(--iron-deep); font-weight: 600; padding: 8px; }
-.link-btn.subtle { color: var(--stone); font-weight: 500; display: block; margin: 20px auto 0; }
+.secondary-btn { background: var(--card); color: var(--ink); border-color: var(--rule); }
+.secondary-btn:hover { background: var(--panel); }
+.danger-btn { background: transparent; color: var(--link); border-color: var(--link); }
+.link-btn { background: none; border: none; cursor: pointer; color: var(--link); font-weight: 600; padding: 8px; }
+.link-btn.subtle { color: var(--dim); font-weight: 500; display: block; margin: 20px auto 0; }
 .row { display: flex; gap: 12px; }
 .row > * { margin-top: 16px; }
 /* .danger-btn flexes too, so the three key buttons come out the same width. */
@@ -156,29 +193,40 @@ button { font: inherit; }
 /* ---- Destructive-action confirm ---- */
 .confirm-box {
   margin-top: 16px; padding: 12px 14px;
-  background: #f3ddd2; border: 2px solid var(--iron-deep); border-radius: var(--radius);
+  background: var(--bad-bg); border: 2px solid var(--link); border-radius: var(--radius);
 }
-.confirm-text { margin: 0; font-weight: 600; color: var(--iron-deep); }
+.confirm-text { margin: 0; font-weight: 600; color: var(--link); }
 .confirm-box .row > * { margin-top: 12px; }
 
 /* Visible keyboard focus everywhere. */
-:focus-visible { outline: 3px solid var(--iron); outline-offset: 2px; border-radius: 4px; }
+:focus-visible { outline: 3px solid var(--edge); outline-offset: 2px; border-radius: 4px; }
 
 /* ---- Forms ---- */
 .field-label { font-weight: 700; font-size: 0.95rem; display: block; margin: 16px 0 6px; }
 .text-input {
   width: 100%; padding: 12px 14px; font: inherit; color: var(--ink);
-  background: var(--quartz); border: 2px solid var(--line); border-radius: var(--radius);
+  background: var(--card); border: 2px solid var(--rule); border-radius: var(--radius);
 }
-.text-input:focus { border-color: var(--iron); outline: none; }
+.text-input:focus { border-color: var(--edge); outline: none; }
 textarea.text-input { resize: vertical; }
-code { background: var(--sand-2); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; }
+code { background: var(--panel); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; }
 
 .steps { padding-left: 1.2em; }
 .steps li { margin: 6px 0; }
 .fine-print, .tips, .q-why { margin-top: 20px; }
 .fine-print summary, .tips summary, .q-why summary { cursor: pointer; font-weight: 600; }
-.fine-print ul, .tips ul { color: var(--slate-2); font-size: 0.95rem; }
+.fine-print ul, .tips ul { color: var(--ink-2); font-size: 0.95rem; }
+/* Settings: Appearance. */
+.theme-picker { display: flex; margin: 0 0 8px; border: 2px solid var(--rule); border-radius: var(--radius); overflow: hidden; background: var(--card); }
+.theme-picker button { flex: 1; min-height: 48px; border: 0; background: none; color: var(--ink); font-weight: 600; cursor: pointer; }
+.theme-picker button + button { border-left: 2px solid var(--rule); }
+.theme-picker button[aria-pressed="true"] { background: var(--iron); color: var(--quartz); font-weight: 700; }
+.theme-picker button:focus-visible { outline-offset: -4px; }
+#gemini-settings { margin-top: 28px; }
+.about { margin-top: 28px; border-top: 1px solid var(--rule); }
+.about summary { padding: 14px 0; font-size: 1.25rem; font-weight: 700; }
+.about h2 { margin: 16px 0 0; font-size: 1rem; }
+.about p { margin: 0; }
 .key-mask { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 1.15rem; letter-spacing: 0.05em; }
 /* Settings → Gemini, built by gemini.js (mountSettings). */
 .gemini-head { margin: 0 0 8px; font-size: 1.25rem; }
@@ -191,30 +239,30 @@ code { background: var(--sand-2); padding: 1px 5px; border-radius: 4px; font-siz
 
 /* ---- Status lines ---- */
 .status { padding: 10px 12px; border-radius: 8px; margin: 12px 0 0; font-weight: 600; }
-.status-ok  { background: #e4ecda; color: #33481f; }
-.status-err { background: #f3ddd2; color: var(--iron-deep); }
-.status-info{ background: var(--sand-2); color: var(--slate-2); }
+.status-ok  { background: var(--good-bg); color: var(--good-ink); }
+.status-err { background: var(--bad-bg); color: var(--link); }
+.status-info{ background: var(--panel); color: var(--ink-2); }
 .error-box { margin-bottom: 20px; }
 
 /* ---- Dropzone / capture ---- */
 .dropzone {
-  display: block; border: 2px dashed var(--stone); border-radius: var(--radius);
-  background: var(--sand-2); padding: 32px 16px; text-align: center; cursor: pointer;
-  color: var(--slate-2); font-weight: 600; transition: border-color 0.15s, background 0.15s;
+  display: block; border: 2px dashed var(--dim); border-radius: var(--radius);
+  background: var(--panel); padding: 32px 16px; text-align: center; cursor: pointer;
+  color: var(--ink-2); font-weight: 600; transition: border-color 0.15s, background 0.15s;
 }
-.dropzone-over { border-color: var(--iron); background: #efe6d6; }
+.dropzone-over { border-color: var(--edge); background: var(--hot); }
 .dropzone-inner { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .dropzone-icon { font-size: 2.4rem; }
 #preview-wrap { margin: 16px 0 0; }
-#preview-img { width: 100%; border-radius: var(--radius); border: 1px solid var(--line); display: block; }
+#preview-img { width: 100%; border-radius: var(--radius); border: 1px solid var(--rule); display: block; }
 
 /* ---- Candidate cards (field-guide specimen entries) ---- */
-.quality-note { background: var(--sand-2); border-left: 4px solid var(--sedimentary); padding: 10px 12px; border-radius: 0 8px 8px 0; font-size: 0.95rem; }
+.quality-note { background: var(--panel); border-left: 4px solid var(--sedimentary); padding: 10px 12px; border-radius: 0 8px 8px 0; font-size: 0.95rem; }
 .cards { display: flex; flex-direction: column; gap: 14px; margin-top: 8px; }
 .card {
-  background: var(--quartz); border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius);
   padding: 16px; box-shadow: 0 1px 0 rgba(0,0,0,0.04);
-  border-left: 6px solid var(--iron);
+  border-left: 6px solid var(--edge);
 }
 .card:nth-child(2) { border-left-color: var(--sedimentary); }
 .card:nth-child(3) { border-left-color: var(--metamorphic); }
@@ -231,37 +279,37 @@ code { background: var(--sand-2); padding: 1px 5px; border-radius: 4px; font-siz
 .badge-metamorphic { background: var(--metamorphic); }
 .badge-mineral { background: var(--mineral); }
 .evidence { margin: 10px 0 0; }
-.confused { margin: 8px 0 0; font-size: 0.9rem; color: var(--stone); }
+.confused { margin: 8px 0 0; font-size: 0.9rem; color: var(--dim); }
 
 /* ---- Confidence: sediment-layer fill (signature element) ---- */
 .conf { margin-top: 12px; }
 .conf-bar {
   display: block; height: 14px; border-radius: 7px; overflow: hidden;
-  background: var(--sand-2); border: 1px solid var(--line);
+  background: var(--panel); border: 1px solid var(--rule);
 }
 .conf-fill {
   display: block; height: 100%;
   background-image: repeating-linear-gradient(
     to right,
-    var(--iron) 0, var(--iron) 10px,
-    var(--iron-deep) 10px, var(--iron-deep) 11px
+    var(--edge) 0, var(--edge) 10px,
+    var(--link) 10px, var(--link) 11px
   );
 }
-.conf-label { display: block; font-size: 0.85rem; font-weight: 700; color: var(--slate-2); margin-top: 4px; letter-spacing: 0.02em; text-transform: capitalize; }
+.conf-label { display: block; font-size: 0.85rem; font-weight: 700; color: var(--ink-2); margin-top: 4px; letter-spacing: 0.02em; text-transform: capitalize; }
 
 /* ---- Diagnostics ---- */
-.q-progress { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--stone); font-weight: 700; }
+.q-progress { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim); font-weight: 700; }
 .q-text { margin: 4px 0 8px; }
-.q-howto { color: var(--slate-2); background: var(--sand-2); padding: 10px 12px; border-radius: 8px; }
+.q-howto { color: var(--ink-2); background: var(--panel); padding: 10px 12px; border-radius: 8px; }
 .answers { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; }
 .answer-btn {
-  min-height: 60px; border-radius: var(--radius); border: 2px solid var(--slate);
-  background: var(--quartz); color: var(--slate); font-weight: 700; font-size: 1.05rem; cursor: pointer;
+  min-height: 60px; border-radius: var(--radius); border: 2px solid var(--ink);
+  background: var(--card); color: var(--ink); font-weight: 700; font-size: 1.05rem; cursor: pointer;
   transition: transform 0.08s, background 0.12s;
 }
-.answer-btn:hover { background: var(--sand-2); }
+.answer-btn:hover { background: var(--panel); }
 .answer-btn:active { transform: scale(0.98); }
-.answer-cant { border-style: dashed; color: var(--stone); border-color: var(--stone); }
+.answer-cant { border-style: dashed; color: var(--dim); border-color: var(--dim); }
 
 /* ---- Verdict ---- */
 .verdict-head { background: var(--slate); color: var(--quartz); padding: 20px; border-radius: var(--radius); }
@@ -270,19 +318,19 @@ code { background: var(--sand-2); padding: 1px 5px; border-radius: 4px; font-siz
 .verdict-head .conf-bar { background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.2); }
 .verdict-head .conf-label { color: var(--sand); }
 .verdict-reasoning { font-size: 1.05rem; }
-.panel { border-radius: var(--radius); padding: 14px 16px; margin-top: 14px; border: 1px solid var(--line); }
+.panel { border-radius: var(--radius); padding: 14px 16px; margin-top: 14px; border: 1px solid var(--rule); }
 .panel h3 { margin: 0 0 6px; font-size: 1rem; }
 .panel p { margin: 0; }
-.panel-runner { background: var(--sand-2); }
-.panel-confirm { background: #e4ecda; border-color: #c7d4b3; }
-.panel-caveat { background: #f3ede2; border-left: 4px solid var(--sedimentary); }
+.panel-runner { background: var(--panel); }
+.panel-confirm { background: var(--good-bg); border-color: var(--good-line); }
+.panel-caveat { background: var(--note-bg); border-left: 4px solid var(--sedimentary); }
 
 /* ---- Raw debug ---- */
 .raw-debug { margin-top: 16px; }
 /* Settings: Test's results, and the model picker folded under Advanced. */
 .test-results { list-style: none; padding: 0; margin: 8px 0 0; }
 .test-results li { margin: 6px 0; }
-.test-results details { margin: 2px 0 0 1.6em; color: var(--slate-2); }
+.test-results details { margin: 2px 0 0 1.6em; color: var(--ink-2); }
 .test-results summary { cursor: pointer; padding: 11px 0; }
 .test-results code { white-space: pre-wrap; word-break: break-word; font-size: 0.8rem; }
 .advanced { margin-top: 20px; }
@@ -290,38 +338,38 @@ code { background: var(--sand-2); padding: 1px 5px; border-radius: 4px; font-siz
 .raw-debug pre { white-space: pre-wrap; word-break: break-word; background: var(--slate); color: var(--sand); padding: 12px; border-radius: 8px; max-height: 40vh; overflow: auto; font-size: 0.8rem; }
 
 /* ---- Library ---- */
-.empty { text-align: center; color: var(--stone); padding: 32px 12px; }
-.empty-icon { font-size: 2.6rem; margin: 0 0 8px; color: var(--line); }
+.empty { text-align: center; color: var(--dim); padding: 32px 12px; }
+.empty-icon { font-size: 2.6rem; margin: 0 0 8px; color: var(--rule); }
 .lib-grid {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 14px; margin-top: 8px;
 }
 .lib-card {
   display: flex; flex-direction: column; text-align: left; padding: 0; cursor: pointer;
-  background: var(--quartz); border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius);
   overflow: hidden; color: inherit;
 }
-.lib-card:hover { border-color: var(--iron); }
-.lib-thumb { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: var(--sand-2); }
-.lib-thumb-empty { display: grid; place-items: center; font-size: 2rem; color: var(--line); }
+.lib-card:hover { border-color: var(--edge); }
+.lib-thumb { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: var(--panel); }
+.lib-thumb-empty { display: grid; place-items: center; font-size: 2rem; color: var(--rule); }
 .lib-meta { padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
 .lib-name { font-weight: 700; font-size: 1.05rem; }
-.lib-sub { font-size: 0.85rem; color: var(--iron-deep); font-weight: 600; text-transform: capitalize; }
-.lib-date { font-size: 0.8rem; color: var(--stone); }
+.lib-sub { font-size: 0.85rem; color: var(--link); font-weight: 600; text-transform: capitalize; }
+.lib-date { font-size: 0.8rem; color: var(--dim); }
 
 .detail-figure { margin: 0 0 16px; }
-.detail-figure img { width: 100%; border-radius: var(--radius); border: 1px solid var(--line); display: block; }
-.detail-foot { font-size: 0.8rem; color: var(--stone); margin-top: 16px; word-break: break-word; }
+.detail-figure img { width: 100%; border-radius: var(--radius); border: 1px solid var(--rule); display: block; }
+.detail-foot { font-size: 0.8rem; color: var(--dim); margin-top: 16px; word-break: break-word; }
 .answer-log { list-style: none; padding: 0; margin: 0; }
-.answer-log li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.answer-log li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--rule); }
 .answer-log li:last-child { border-bottom: none; }
-.al-q { color: var(--slate-2); }
+.al-q { color: var(--ink-2); }
 .al-a { font-weight: 700; white-space: nowrap; }
 
 /* ---- Spinner ---- */
 .spinner {
   width: 44px; height: 44px; margin: 0 auto 16px; border-radius: 50%;
-  border: 5px solid var(--line); border-top-color: var(--iron); animation: spin 0.9s linear infinite;
+  border: 5px solid var(--rule); border-top-color: var(--edge); animation: spin 0.9s linear infinite;
 }
 
 @keyframes spin { to { transform: rotate(360deg); } }

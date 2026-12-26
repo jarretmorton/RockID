@@ -32,11 +32,12 @@ import {
   updateSpecimenNote,
 } from './library.js';
 import * as ui from './ui.js';
+import { mountTheme } from './theme.js';
 
 const $ = (id) => document.getElementById(id);
 
 // App version — single source of truth, shown in the header. Bump on release.
-export const APP_VERSION = '0.10.0';
+export const APP_VERSION = '0.12.0';
 
 // The key is shared with DinnerCart and Addonaut (gemini.js).
 const hasApiKey = () => Boolean(loadKey('rockid'));
@@ -81,6 +82,7 @@ const PAGE_OF = { 'screen-setup': 'settings', 'screen-library': 'library', 'scre
 function show(screenId) {
   for (const id of SCREENS) $(id).hidden = id !== screenId;
   const page = PAGE_OF[screenId] || 'identify';
+  $('app-tagline').hidden = page === 'settings'; // Settings starts with its own title
   document.querySelectorAll('.nav-btn').forEach((b) => {
     if (b.dataset.page === page) b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
@@ -127,6 +129,8 @@ function boot() {
 // --- Header ------------------------------------------------------------------
 function wireHeader() {
   $('app-version').textContent = `v${APP_VERSION}`;
+  mountTheme($('theme-picker'));
+  $('about-version').textContent = `RockID v${APP_VERSION}`;
   $('brand-btn').setAttribute('aria-label', `RockID v${APP_VERSION}. Reload`);
   $('brand-btn').addEventListener('click', () => location.reload());
   $('home-btn').addEventListener('click', () => {

@@ -146,6 +146,7 @@ js/api.js           RockID's two Gemini calls, downscale, MOCK_MODE
 js/gemini.js        Gemini client shared with DinnerCart and Addonaut: key, model, errors, Test
 js/prompts.js       ALL prompts + schemas + PROMPT_VERSION  (edit here)
 js/storage.js       asks the browser to keep stored data
+js/theme.js         Settings → Appearance: Light (the default), Dark or System, kept per device
 js/library.js       saved-specimen library (IndexedDB) — the only image persistence
 js/ui.js            DOM rendering helpers
 fixtures/           canned API responses for mock mode

@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#3a3f44" />
+  <!-- The phone's bars match the header band (--slate). -->
+  <meta name="theme-color" content="#2f343a" />
   <title>RockID — honest rock identification</title>
 
   <!--
@@ -31,7 +32,16 @@
        claims none of the other apps on this origin. -->
   <link rel="manifest" href="manifest.webmanifest" />
 
-  <link rel="stylesheet" href="styles.css?v=0.10.0" />
+  <script>
+    // The theme before first paint (same key and rule as js/theme.js).
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('rockid.theme'); } catch (e) {}
+      var dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css?v=0.12.0" />
 </head>
 <body>
   <header class="app-header">
@@ -66,19 +76,27 @@
 
   <!-- Tagline sits under the bar rather than inside it, so the sticky header
        stays one compact row on a phone. Same anatomy as Addonaut. -->
-  <p class="app-tagline">Photograph a rock, get honest candidates and the field tests that tell them apart.</p>
+  <p id="app-tagline" class="app-tagline">Photograph a rock, get honest candidates and the field tests that tell them apart.</p>
 
   <main id="app">
 
     <!-- 1. KEY SETUP / SETTINGS -->
     <section id="screen-setup" class="screen" hidden>
-      <h1>Set up RockID</h1>
+      <h1>Settings</h1>
+      <h2 id="appearance-title" class="gemini-head">Appearance</h2>
+      <div id="theme-picker" class="theme-picker" role="group" aria-labelledby="appearance-title"></div>
+      <p class="model-current">System follows this device's light or dark setting. Saved on this device only.</p>
       <!-- The Gemini section is built by gemini.js (mountSettings), the same in
            DinnerCart, Rock ID and Addonaut. -->
       <div id="gemini-settings"></div>
 
-      <details class="fine-print">
-        <summary>The honest fine print</summary>
+      <button id="setup-continue-btn" class="primary-btn" type="button" hidden>Start identifying →</button>
+
+      <!-- About is always last in Settings, folded. -->
+      <details class="fine-print about">
+        <summary>About</summary>
+        <p id="about-version"></p>
+        <h2>The honest fine print</h2>
         <ul>
           <li>Your photos go directly from your browser to Google's API.</li>
           <li>On the free tier, Google may use your inputs to improve its products.</li>
@@ -87,8 +105,6 @@
           <li>Your key never leaves this device except in the request header to Google.</li>
         </ul>
       </details>
-
-      <button id="setup-continue-btn" class="primary-btn" type="button" hidden>Start identifying →</button>
     </section>
 
     <!-- 2. CAPTURE -->
@@ -181,6 +197,6 @@
 
   </main>
 
-  <script type="module" src="js/main.js?v=0.10.0"></script>
+  <script type="module" src="js/main.js?v=0.12.0"></script>
 </body>
 </html>

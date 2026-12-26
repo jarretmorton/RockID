@@ -223,6 +223,8 @@ code { background: var(--panel); padding: 1px 5px; border-radius: 4px; font-size
 .theme-picker button[aria-pressed="true"] { background: var(--iron); color: var(--quartz); font-weight: 700; }
 .theme-picker button:focus-visible { outline-offset: -4px; }
 #gemini-settings { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--rule); }
+/* Start is only as wide as its word, as in Addonaut. */
+#setup-continue-btn { width: auto; padding: 12px 22px; }
 .about { margin-top: 28px; border-top: 1px solid var(--rule); }
 .about summary { padding: 14px 0; font-size: 1.25rem; font-weight: 700; }
 .about h2 { margin: 16px 0 0; font-size: 1rem; }

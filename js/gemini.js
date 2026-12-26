@@ -24,7 +24,7 @@
 // The storage, clipboard and Settings helpers touch the browser only when
 // called, so the rest runs in Node too (DinnerCart's tests and eval).
 
-export const SHARED_VERSION = 6;
+export const SHARED_VERSION = 7;
 
 export const API = 'https://generativelanguage.googleapis.com/v1beta/models';
 export const DEFAULT_MODEL = 'gemini-flash-lite-latest';
@@ -33,6 +33,8 @@ export const KEY_URL = 'https://aistudio.google.com/apikey';
 // The whole answer. Thinking models on the free tier have taken 20-30 s for a
 // one-line reply, so anything much shorter cuts off requests that would work.
 export const TIMEOUT_MS = 60_000;
+// The model list behind Save key and Test key is a quick lookup.
+export const LIST_TIMEOUT_MS = 30_000;
 // A rate limit that lifts sooner than this is waited out and retried; a
 // longer one (the daily limit) is reported instead.
 const SHORT_WAIT_MS = 60_000;
@@ -260,7 +262,7 @@ export function createGemini({ apiKey, model = DEFAULT_MODEL, fetchImpl, maxRetr
         body: JSON.stringify(body),
         signal: ctrl.signal,
       });
-      const data = await res.json().catch(() => ({}));
+      const data = await res.json().catch((err) => { if (ctrl.signal.aborted) throw err; return {}; });
       const status = data?.error?.code || res.status;
       timing(status === 429 ? 'limit' : status >= 400 ? 'error' : 'ok');
       return { res, data, status };
@@ -328,18 +330,26 @@ const versionOf = (id) => parseFloat(/^gemini-(\d+(?:\.\d+)?)/.exec(id)?.[1] || 
 // Every text model this key can ask, for the Advanced picker: Google's
 // "-latest" aliases first, then stable models newest first, then previews.
 // [{id, label}]. Listing models doesn't count against any limit.
-export async function listModels({ apiKey, fetchImpl } = {}) {
+export async function listModels({ apiKey, fetchImpl, timeoutMs = LIST_TIMEOUT_MS } = {}) {
   const doFetch = fetchImpl || ((...a) => globalThis.fetch(...a));
   const found = [];
   let pageToken = '';
   do {
     let res;
+    let data;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
     try {
-      res = await doFetch(`${API}?pageSize=1000${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''}`, { headers: { 'x-goog-api-key': apiKey } });
+      res = await doFetch(`${API}?pageSize=1000${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''}`, { headers: { 'x-goog-api-key': apiKey }, signal: ctrl.signal });
+      data = await res.json().catch((err) => { if (ctrl.signal.aborted) throw err; return {}; });
     } catch (err) {
+      if (ctrl.signal.aborted) {
+        throw new GeminiError(`Gemini didn't answer within ${Math.round(timeoutMs / 1000)} seconds. Try again in a moment.`, { status: 'timeout', kind: 'timeout' });
+      }
       throw new GeminiError("Couldn't reach Gemini. Check the connection and try again.", { status: 'network', kind: 'network', detail: String(err?.message || err) });
+    } finally {
+      clearTimeout(timer);
     }
-    const data = await res.json().catch(() => ({}));
     if (!res.ok) throw explainError(res.status, data, 'the model list');
     found.push(...(data.models || []));
     pageToken = data.nextPageToken || '';

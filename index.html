@@ -41,7 +41,24 @@
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=0.14.0" />
+  <link rel="stylesheet" href="styles.css?v=0.15.0" />
+  <script>
+    // The scripts main.js loads get the same ?v= as the stylesheet above, so an
+    // update never runs new files beside cached old ones (GitHub Pages lets a
+    // browser keep a file for 10 minutes). A new file in js/ goes in this list.
+    // A browser without import maps loads them plain, as before.
+    (function () {
+      var v = document.querySelector('link[rel="stylesheet"]').getAttribute('href').split('?')[1];
+      var imports = {};
+      ['api', 'backup', 'gemini', 'library', 'prompts', 'storage', 'theme', 'ui'].forEach(function (name) {
+        imports['./js/' + name + '.js'] = './js/' + name + '.js?' + v;
+      });
+      var map = document.createElement('script');
+      map.type = 'importmap';
+      map.textContent = JSON.stringify({ imports: imports });
+      document.head.append(map);
+    })();
+  </script>
 </head>
 <body>
   <header class="app-header">
@@ -202,6 +219,6 @@
 
   </main>
 
-  <script type="module" src="js/main.js?v=0.14.0"></script>
+  <script type="module" src="js/main.js?v=0.15.0"></script>
 </body>
 </html>

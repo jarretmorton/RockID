@@ -35,7 +35,7 @@ import { mountTheme } from './theme.js';
 const $ = (id) => document.getElementById(id);
 
 // App version — single source of truth, shown in the header. Bump on release.
-export const APP_VERSION = '0.14.0';
+export const APP_VERSION = '0.15.0';
 
 // The key is shared with DinnerCart and Addonaut (gemini.js).
 const hasApiKey = () => Boolean(loadKey('rockid'));
@@ -343,7 +343,13 @@ async function finishDiagnostics() {
 // --- 5. Verdict + export -----------------------------------------------------
 function wireVerdict() {
   $('download-session-btn').addEventListener('click', () => downloadSession(session));
-  $('library-remove-btn').addEventListener('click', onRemoveFromLibrary);
+  removeAsk = ui.confirmBox({
+    question: "Remove this specimen and its photo from your library? It can't be brought back.",
+    yes: 'Remove',
+    onYes: onRemoveFromLibrary,
+  });
+  $('library-remove-btn').after(removeAsk.node);
+  $('library-remove-btn').addEventListener('click', (e) => removeAsk.open(e.currentTarget));
   $('restart-btn').addEventListener('click', () => {
     session = freshSession();
     resetCaptureUi();
@@ -356,6 +362,7 @@ function wireVerdict() {
 // disk) and losing the library must never cost you the identification on
 // screen, so a failure only marks the session unsaved.
 let librarySaveFailed = false;
+let removeAsk = null; // the question behind "Don't keep this one"
 async function saveToLibrary() {
   // Nothing to keep until the model has actually identified something.
   if (!session?.call1_response?.candidates?.length) return;
@@ -374,6 +381,7 @@ async function saveToLibrary() {
 function renderSaveState() {
   const status = $('save-status');
   const removeBtn = $('library-remove-btn');
+  removeAsk.close();
   if (librarySaveFailed || !session?.id) {
     removeBtn.hidden = true;
     status.replaceChildren(
@@ -392,7 +400,8 @@ async function onRemoveFromLibrary() {
   try {
     await deleteSpecimen(session.id);
   } catch {
-    /* already gone, or storage is unavailable — either way it isn't saved */
+    $('save-status').replaceChildren(ui.statusLine('Could not remove it. It is still in your library.', 'err'));
+    return;
   }
   session.id = null;
   $('library-remove-btn').hidden = true;

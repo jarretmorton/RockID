@@ -21,6 +21,31 @@ export function el(tag, attrs = {}, children = []) {
   return node;
 }
 
+// Asks on the page before something that can't be undone. Hidden until open();
+// opener is the button that opens it. onYes may throw: the box closes and
+// the error is shown where the caller puts it.
+export function confirmBox({ question, yes, onYes }) {
+  let opener = null;
+  const close = () => { box.hidden = true; opener?.focus(); };
+  const yesBtn = el('button', {
+    class: 'danger-btn', type: 'button', text: yes,
+    onclick: async () => {
+      yesBtn.disabled = true;
+      try { await onYes(); } finally { yesBtn.disabled = false; box.hidden = true; }
+    },
+  });
+  const noBtn = el('button', { class: 'secondary-btn', type: 'button', text: 'Cancel', onclick: close });
+  const box = el('div', { class: 'confirm-box', role: 'group', 'aria-label': question, hidden: true }, [
+    el('p', { class: 'confirm-text', text: question }),
+    el('div', { class: 'row' }, [yesBtn, noBtn]),
+  ]);
+  return {
+    node: box,
+    open(from) { opener = from; box.hidden = false; noBtn.focus(); box.scrollIntoView({ block: 'nearest' }); },
+    close() { box.hidden = true; },
+  };
+}
+
 export function clear(node) {
   node.replaceChildren();
   return node;
@@ -203,7 +228,7 @@ export function renderLibrary(container, specimens, { onOpen }) {
 }
 
 // Detail view for one saved specimen. Callbacks:
-//   onDelete(id), onExport(specimen), onRedo(specimen), onSaveNote(text) -> Promise
+//   onDelete(id) -> Promise (asked first), onExport(specimen), onRedo(specimen), onSaveNote(text) -> Promise
 export function renderSpecimenDetail(container, s, { onDelete, onExport, onRedo, onSaveNote }) {
   clear(container);
 
@@ -264,12 +289,28 @@ export function renderSpecimenDetail(container, s, { onDelete, onExport, onRedo,
 
   container.append(el('p', { class: 'detail-foot', text: `Saved ${shortDate(s.timestamp)} · ${s.model_id || ''} · ${s.prompt_version || ''}` }));
 
+  const deleteStatus = el('div', { 'aria-live': 'polite' });
+  const ask = confirmBox({
+    question: `Delete this specimen${s.image_data_url ? ' and its photo' : ''}? It can't be brought back.`,
+    yes: 'Delete',
+    onYes: async () => {
+      try {
+        await onDelete(s.id);
+      } catch {
+        deleteStatus.replaceChildren(statusLine('Could not delete it. Try again.', 'err'));
+      }
+    },
+  });
+  const deleteBtn = el('button', {
+    class: 'danger-btn', type: 'button', text: 'Delete',
+    onclick: () => { deleteStatus.replaceChildren(); ask.open(deleteBtn); },
+  });
   const actions = el('div', { class: 'row' }, [
     s.image_data_url
       ? el('button', { class: 'primary-btn', type: 'button', text: '↻ Re-identify', onclick: () => onRedo(s) })
       : null,
     el('button', { class: 'secondary-btn', type: 'button', text: 'Download JSON', onclick: () => onExport(s) }),
-    el('button', { class: 'danger-btn', type: 'button', text: 'Delete', onclick: () => onDelete(s.id) }),
+    deleteBtn,
   ]);
-  container.append(actions);
+  container.append(actions, ask.node, deleteStatus);
 }

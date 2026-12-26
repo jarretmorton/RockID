@@ -29,6 +29,11 @@ from the moment candidates come back — so an abandoned run keeps its photo and
 its answers, and nothing is lost by closing the tab. See Privacy below for what
 that means, and how to remove one.
 
+**Back** (the phone's button or the browser's) goes to the page before, one test
+at a time during the questions. Going back while the AI is working stops waiting
+for it; an answer that still arrives goes to your library. Settings, the library
+and each specimen have their own address, so a reload stays there.
+
 ## Local development
 
 It's a static site — no build step, no dependencies. Serve the folder with any

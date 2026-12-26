@@ -24,7 +24,7 @@
 // The storage, clipboard and Settings helpers touch the browser only when
 // called, so the rest runs in Node too (DinnerCart's tests and eval).
 
-export const SHARED_VERSION = 5;
+export const SHARED_VERSION = 6;
 
 export const API = 'https://generativelanguage.googleapis.com/v1beta/models';
 export const DEFAULT_MODEL = 'gemini-flash-lite-latest';
@@ -51,6 +51,11 @@ export const TEXT = {
   testHint: 'Test key checks the key (free), then sends one short request to the model and times it.',
   copyHint: (app) => `Copy link copies a link that sets up ${app} on another device, with this key. Anyone with it can use your key, so send it only to yourself.`,
   forgetHint: (app) => `Forget config forgets the key and model in ${app} only.`,
+  linkHint: 'Use link sets up this device from a link copied on another one.',
+  linkEmpty: 'Paste a setup link first.',
+  linkBad: (app) => `That isn't a setup link for ${app}. Copy one from Settings on a device that's set up.`,
+  linkKeyDiffers: (key) => `This link has a different Gemini key, ending in ${key.slice(-4)}. Replace the one saved here? Your other local web apps in this browser will use the new key too.`,
+  linkDone: (parts) => `Set up from your link: ${parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0]} saved.`,
   modelHint: (app) => `Flash-Lite has the free tier's highest limits. Another model may answer better but runs out sooner, and some have no free allowance at all. Takes effect immediately, in ${app} only.`,
   modelNote: (id) => `Using ${id}. Pick Default to go back to Flash-Lite.`,
 };
@@ -434,11 +439,17 @@ export async function copyLink(link, title = 'Setup link') {
 // Both button rows also get the class `gemini-row`, for laying them out.
 // setupLink: { make() => link, or throws an Error saying why not; note: the
 //   hint for Copy link; needsKey: false if the link is useful without a key
-//   (DinnerCart's also carries the household's relay) }.
+//   (DinnerCart's also carries the household's relay);
+//   read(hash) => the link's fields ({ g: key, m: model, ... }), or null if it
+//   isn't this app's; conflict(fields) => a question to add when the link would
+//   replace something else saved here, or ''; apply(fields) => saves the rest
+//   and returns what it saved, in words ([] for nothing) }.
 // mock: a line Test key shows instead of sending anything (Rock ID's ?mock=1).
 // settle(button, done): after a tap; DinnerCart keeps a button solid if done.
 // onChange(): after the key or the model changed.
-// Returns { refresh() } to redraw after something outside changed the key.
+// Returns { refresh() } to redraw after something outside changed the key, and
+// { useLink(link) } to set up from a link opened in the address bar, just as if
+// it had been pasted: 'done', 'asking' (a question is showing) or 'bad'.
 export function mountSettings(host, { app, appName, cls = {}, headingTag = 'h3', setupLink = null, mock = '', settle = () => {}, onChange = () => {}, fetchImpl } = {}) {
   const el = (tag, className, props = {}, kids = []) => {
     const n = document.createElement(tag);
@@ -463,6 +474,19 @@ export function mountSettings(host, { app, appName, cls = {}, headingTag = 'h3',
   const yes = button('Forget it', 'drop');
   const no = button('Cancel', 'quiet');
   const confirmBox = el('div', cls.confirm, { hidden: true }, [el('p', '', { textContent: TEXT.forgetConfirm(appName) }), row([yes, no])]);
+  // Setup link: pasted here, as an installed app has no address bar to open one
+  // in. Dots, because the link holds the key.
+  const link = el('input', cls.input, { id: `${id}-link`, type: 'password', autocomplete: 'off', spellcheck: false, placeholder: 'Paste a link from another device' });
+  const use = button('Use link', 'go');
+  const linkQuestion = el('p');
+  const linkYes = button('Replace key', 'drop');
+  const linkNo = button('Cancel', 'quiet');
+  const linkBox = el('div', cls.confirm, { hidden: true }, [linkQuestion, row([linkYes, linkNo])]);
+  const linkParts = setupLink ? [
+    el('label', cls.label, { htmlFor: link.id, textContent: 'Setup link' }),
+    el('div', [cls.row, 'gemini-link'].filter(Boolean).join(' '), {}, [link, use]),
+    linkBox,
+  ] : [];
   const message = el('p', cls.message, { role: 'status' });
   const results = el('ul', cls.results, { ariaLive: 'polite' });
   const select = el('select', cls.input, { id: `${id}-model` });
@@ -486,8 +510,9 @@ export function mountSettings(host, { app, appName, cls = {}, headingTag = 'h3',
     row([get, save, test]),
     row(copy ? [copy, forget] : [forget]),
     confirmBox,
+    ...linkParts,
     message,
-    el('p', cls.hint, { textContent: [TEXT.testHint, setupLink?.note, TEXT.forgetHint(appName)].filter(Boolean).join(' ') }),
+    el('p', cls.hint, { textContent: [TEXT.testHint, setupLink?.note, setupLink && TEXT.linkHint, TEXT.forgetHint(appName)].filter(Boolean).join(' ') }),
     results,
     advanced,
   ]));
@@ -582,6 +607,47 @@ export function mountSettings(host, { app, appName, cls = {}, headingTag = 'h3',
     onChange();
   });
 
+  // A setup link, pasted or opened. It never replaces a different key (or
+  // whatever else the app asks about) without a yes.
+  let waiting = null; // the link's fields, while its question is showing
+  const closeLink = () => { waiting = null; linkBox.hidden = true; };
+  function applyLink(fields) {
+    closeLink();
+    const saved = [...(setupLink.apply?.(fields) || [])];
+    if (fields.g) { saveKey(fields.g, app); saved.push('key'); }
+    if (fields.m) { saveModel(app, fields.m); saved.push('model'); }
+    models = []; // the list belonged to the old key
+    link.value = '';
+    refresh();
+    results.replaceChildren();
+    say([TEXT.linkDone(saved), loadKey(app) ? '' : 'Now add your Gemini key above.'].filter(Boolean).join(' '));
+    onChange();
+  }
+  function useLink(text) {
+    const at = String(text || '').indexOf(SETUP);
+    const hash = at < 0 ? '' : String(text).slice(at).trim();
+    const fields = setupLink.read ? setupLink.read(hash) : readSetupLink(hash);
+    closeLink();
+    confirmBox.hidden = true;
+    if (!fields || !(fields.g || setupLink.read)) { say(TEXT.linkBad(appName)); message.scrollIntoView({ block: 'nearest' }); return 'bad'; }
+    const saved = loadKey(); // the shared key, even if this app has forgotten it
+    const keyDiffers = Boolean(saved && fields.g && fields.g !== saved);
+    const other = setupLink.conflict?.(fields) || '';
+    if (!keyDiffers && !other) { applyLink(fields); message.scrollIntoView({ block: 'nearest' }); return 'done'; }
+    waiting = fields;
+    linkQuestion.textContent = [other, keyDiffers && TEXT.linkKeyDiffers(fields.g)].filter(Boolean).join(' ');
+    linkYes.textContent = other ? 'Replace' : 'Replace key';
+    linkBox.hidden = false;
+    say('');
+    linkNo.focus();
+    return 'asking';
+  }
+  const onUse = () => { if (link.value.trim()) useLink(link.value); else say(TEXT.linkEmpty); settle(use, false); };
+  use.addEventListener('click', onUse);
+  link.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); onUse(); } });
+  linkNo.addEventListener('click', () => { closeLink(); link.value = ''; say('Nothing was changed.'); settle(linkNo, false); link.focus(); });
+  linkYes.addEventListener('click', () => { if (waiting) applyLink(waiting); settle(linkYes, false); });
+
   select.addEventListener('change', () => { saveModel(app, select.value); refresh(); onChange(); });
   // Google's list of models arrives when Advanced opens (free).
   advanced.addEventListener('toggle', async () => {
@@ -591,7 +657,7 @@ export function mountSettings(host, { app, appName, cls = {}, headingTag = 'h3',
   });
 
   refresh();
-  return { refresh };
+  return { refresh, useLink };
 }
 
 // ----------------------------------------------------------- schema helpers

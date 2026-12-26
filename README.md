@@ -29,6 +29,11 @@ from the moment candidates come back — so an abandoned run keeps its photo and
 its answers, and nothing is lost by closing the tab. See Privacy below for what
 that means, and how to remove one.
 
+**Back** (the phone's button or the browser's) goes to the page before, one test
+at a time during the questions. Going back while the AI is working stops waiting
+for it; an answer that still arrives goes to your library. Settings, the library
+and each specimen have their own address, so a reload stays there.
+
 ## Local development
 
 It's a static site — no build step, no dependencies. Serve the folder with any
@@ -44,6 +49,10 @@ npx serve .
 ```
 
 Then open <http://localhost:4173>.
+
+`npm test` runs a few small checks (Node 22 or later, nothing to install). They run
+on GitHub on every push too, along with a check that the files shared with the
+other Gemini apps are still identical.
 
 ### Mock mode (no API key needed)
 
@@ -165,6 +174,8 @@ icon.svg            the app icon (the master); favicon-32.png and
 icon-android-*.png  192 and 512px Android icons, for the manifest
 manifest.webmanifest  makes the app installable; its scope is this folder
 scripts/android-icons.mjs  renders the Android icons from icon.svg
+scripts/check-shared.mjs   compares js/gemini.js and js/backup.js with the other apps' copies
+test/app.test.js    small checks: versions match, files and element ids exist
 ```
 
 The manifest is what lets Chrome offer **Install**; without one it says the

@@ -41,7 +41,7 @@
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=0.16.0" />
+  <link rel="stylesheet" href="styles.css?v=0.17.0" />
   <script>
     // The scripts main.js loads get the same ?v= as the stylesheet above, so an
     // update never runs new files beside cached old ones (GitHub Pages lets a
@@ -222,6 +222,43 @@
   </main>
   </div>
 
-  <script type="module" src="js/main.js?v=0.16.0"></script>
+  <script>
+    // If the app doesn't start (most often a phone loading the page while a new
+    // version is half deployed), reload once with a fresh address; if it still
+    // doesn't start, say so instead of leaving a blank page. DinnerCart does the same.
+    (function () {
+      var errors = [], KEY = 'rockid.bootRetry';
+      function retry() { location.replace(location.pathname + '?r=' + Date.now() + location.hash); }
+      function failed() {
+        if (window.appStarted || document.getElementById('boot-error')) return;
+        var retried = Date.now(); // with no storage to count tries in, don't loop
+        try {
+          retried = Number(sessionStorage.getItem(KEY)) || 0;
+          if (Date.now() - retried > 60000) sessionStorage.setItem(KEY, String(Date.now()));
+        } catch (e) { retried = Date.now(); }
+        if (Date.now() - retried > 60000) return retry();
+        var main = document.getElementById('app');
+        main.innerHTML = '<section id="boot-error" class="screen"><h1>RockID didn\'t load</h1>'
+          + '<p class="lede">Usually this clears up in a minute, right after an update. Try again; if it keeps happening, this is what went wrong:</p>'
+          + '<p class="boot-why error-box"></p><button class="primary-btn" type="button">Reload</button></section>';
+        main.querySelector('.boot-why').textContent = errors.join(' · ') || 'The app took too long to start.';
+        main.querySelector('button').onclick = retry;
+      }
+      function note(text) {
+        if (window.appStarted) return;
+        errors.push(text);
+        setTimeout(failed, 300);
+      }
+      window.addEventListener('error', function (e) {
+        if (e.target !== window && e.target.tagName !== 'SCRIPT') return; // a missing picture stops nothing
+        note(e.message || 'Could not load ' + (e.target.src ? e.target.src.split('/').pop().split('?')[0] : 'one of the app\'s files'));
+      }, true);
+      window.addEventListener('unhandledrejection', function (e) {
+        note(String((e.reason && e.reason.message) || e.reason));
+      });
+      window.addEventListener('load', function () { setTimeout(failed, 8000); });
+    })();
+  </script>
+  <script type="module" src="js/main.js?v=0.17.0"></script>
 </body>
 </html>

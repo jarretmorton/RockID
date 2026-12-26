@@ -36,7 +36,7 @@ import { fillIcons } from './icons.js';
 const $ = (id) => document.getElementById(id);
 
 // App version — single source of truth, shown in the header. Bump on release.
-export const APP_VERSION = '0.16.0';
+export const APP_VERSION = '0.17.0';
 
 // The key is shared with DinnerCart and Addonaut (gemini.js).
 const hasApiKey = () => Boolean(loadKey('rockid'));
@@ -57,8 +57,7 @@ function freshSession() {
     call1_response: null,
     answers: [], // [{ id, question, answer }]
     call2_response: null,
-    // diagnostics cursor
-    _qIndex: 0,
+    pass: 0, // the AI request in progress, so a late answer never replaces a newer one's
   };
 }
 
@@ -80,6 +79,7 @@ const PAGE_OF = { 'screen-setup': 'settings', 'screen-library': 'library', 'scre
 
 // With a mouse only #page scrolls; on a phone the whole window does.
 const scroller = () => (getComputedStyle($('page')).overflowY === 'scroll' ? $('page') : window);
+const scrolledTo = () => (scroller() === window ? window.scrollY : $('page').scrollTop);
 
 function show(screenId) {
   for (const id of SCREENS) $(id).hidden = id !== screenId;
@@ -94,9 +94,92 @@ function show(screenId) {
   if (scroller() !== window && !$('page').contains(document.activeElement)) $('page').focus({ preventScroll: true });
 }
 
-function showLoading(msg) {
+// --- Pages and the Back button ------------------------------------------------
+// Every page is an entry in the browser's history, so Back goes to the page
+// before. Settings, Library and a specimen also have an address (#settings,
+// #library, #library/<id>) that survives a reload; the steps of an
+// identification live in memory, so their entries only work while it's open.
+const ADDRESS = { 'screen-setup': '#settings', 'screen-library': '#library' };
+const STEPS = ['screen-candidates', 'screen-notrock', 'screen-diagnostics', 'screen-verdict'];
+
+let here = null; // the entry on screen: { screen, i, id?, q?, run?, fromLibrary?, y? }; i counts entries, to tell Back from Forward
+let drawing = 0; // counts page draws, so a slow one never lands on a newer page
+
+const samePage = (a, b) => Boolean(a && b) && a.screen === b.screen && a.id === b.id && a.q === b.q;
+
+function writeEntry(method, entry) {
+  const hash = entry.id ? `#library/${encodeURIComponent(entry.id)}` : ADDRESS[entry.screen] || '';
+  history[method](entry, '', `${location.pathname}${location.search}${hash}`);
+}
+
+function entryFromAddress() {
+  const { hash } = location;
+  if (hash.startsWith('#library/')) {
+    try { return { screen: 'screen-library-detail', id: decodeURIComponent(hash.slice(9)) }; } catch { /* not ours */ }
+  }
+  const screen = Object.keys(ADDRESS).find((k) => ADDRESS[k] === hash);
+  return { screen: screen || 'screen-capture' };
+}
+
+// A step of an identification that is over, or whose answer never came.
+function isGone(entry) {
+  if (entry.screen === 'screen-loading') return true;
+  if (!STEPS.includes(entry.screen)) return false;
+  if (entry.run !== session.timestamp || !session.call1_response) return true;
+  return entry.screen === 'screen-verdict' && !session.call2_response;
+}
+
+// Go to a page. The loading page is replaced by whatever follows it, so Back
+// never returns to a spinner.
+function go(screen, extra = {}, { replace = false } = {}) {
+  const entry = { screen, ...extra };
+  if (STEPS.includes(screen)) entry.run = session.timestamp;
+  if (replace || !here || here.screen === 'screen-loading' || samePage(entry, here)) {
+    entry.i = here ? here.i : history.state?.i || 0;
+    writeEntry('replaceState', entry);
+  } else {
+    entry.i = here.i + 1;
+    writeEntry('replaceState', { ...here, y: scrolledTo() }); // where to come back to
+    writeEntry('pushState', entry);
+  }
+  here = entry;
+  return draw(entry);
+}
+
+async function draw(entry) {
+  const n = ++drawing;
+  if (entry.screen === 'screen-setup') renderSetup();
+  if (entry.screen === 'screen-library') await renderLibrary();
+  if (entry.screen === 'screen-library-detail' && !(await renderSpecimen(entry.id))) {
+    if (n === drawing) go('screen-library', {}, { replace: true }); // deleted since
+    return;
+  }
+  if (n !== drawing) return;
+  if (entry.screen === 'screen-diagnostics') renderQuestionAt(entry.q);
+  show(entry.screen);
+  scroller().scrollTo(0, entry.y || 0);
+}
+
+function onPopState(e) {
+  if (location.hash.startsWith('#setup=')) return; // openSetupLink handles it
+  let entry = e.state;
+  if (!entry?.screen) { // an address typed by hand
+    entry = { ...entryFromAddress(), i: here.i + 1 };
+    writeEntry('replaceState', entry);
+  }
+  if (entry.i === here.i) return; // returned by the line below
+  if (isGone(entry) && entry.i > here.i) return history.go(here.i - entry.i); // nothing there to go forward to
+  // Back passes over a step that's gone, and a second copy of the page on screen.
+  if (entry.i < here.i && (isGone(entry) || samePage(entry, here))) return history.back();
+  here = entry;
+  draw(entry);
+}
+
+function goLoading(msg) {
   $('loading-msg').textContent = msg;
-  show('screen-loading');
+  go('screen-loading');
+  const mine = here;
+  return () => here === mine; // still waiting on this page?
 }
 
 // --- Boot --------------------------------------------------------------------
@@ -115,15 +198,19 @@ function boot() {
 
   session = freshSession();
 
+  history.scrollRestoration = 'manual'; // draw() puts the page back where it was
+  window.addEventListener('popstate', onPopState);
   window.addEventListener('hashchange', openSetupLink);
   if (openSetupLink()) return;
 
-  if (MOCK_MODE || hasApiKey()) {
-    show('screen-capture');
-  } else {
-    renderSetup();
-    show('screen-setup');
-  }
+  const start = entryFromAddress();
+  if (start.screen === 'screen-capture') goHome();
+  else go(start.screen, start.id ? { id: start.id, fromLibrary: history.state?.fromLibrary } : {});
+}
+
+// Identify, or Settings while there's no key to identify with.
+function goHome() {
+  go(MOCK_MODE || hasApiKey() ? 'screen-capture' : 'screen-setup');
 }
 
 // Opened from "Copy link" on another device, at the start or in a tab already
@@ -131,18 +218,11 @@ function boot() {
 function openSetupLink() {
   const { hash } = location;
   if (!hash.startsWith('#setup=')) return false;
-  history.replaceState(null, '', `${location.pathname}${location.search}`); // it holds the key
-  renderSetup();
-  show('screen-setup');
+  if (here) here = { ...here, i: here.i + 1 }; // the browser added an entry for the link
+  go('screen-setup', {}, { replace: true }); // takes the link, which holds the key, out of the address
   geminiSettings.useLink(hash);
   return true;
 }
-
-const goHome = () => {
-  const ready = MOCK_MODE || hasApiKey();
-  if (!ready) renderSetup();
-  show(ready ? 'screen-capture' : 'screen-setup');
-};
 
 // --- Header ------------------------------------------------------------------
 function wireHeader() {
@@ -152,11 +232,8 @@ function wireHeader() {
   $('brand-btn').setAttribute('aria-label', `RockID v${APP_VERSION}. Reload`);
   $('brand-btn').addEventListener('click', () => location.reload());
   $('home-btn').addEventListener('click', goHome);
-  $('settings-btn').addEventListener('click', () => {
-    renderSetup();
-    show('screen-setup');
-  });
-  $('library-btn').addEventListener('click', openLibrary);
+  $('settings-btn').addEventListener('click', () => go('screen-setup'));
+  $('library-btn').addEventListener('click', () => go('screen-library'));
 }
 
 // --- 1. Setup / Settings -----------------------------------------------------
@@ -208,7 +285,7 @@ function wireSetup() {
         && (s.image_data_url == null || /^data:image\//.test(s.image_data_url)),
     }),
   });
-  $('setup-continue-btn').addEventListener('click', () => show('screen-capture'));
+  $('setup-continue-btn').addEventListener('click', backToCapture);
 }
 
 // --- 2. Capture --------------------------------------------------------------
@@ -254,8 +331,10 @@ async function handleFile(file) {
   status.replaceChildren(ui.statusLine('Preparing image…', 'info'));
   try {
     const img = await downscaleImage(file);
-    session.image = img;
-    session.image_sha256 = await sha256OfBase64(img.base64);
+    const sha = await sha256OfBase64(img.base64);
+    // A new photo is a new run. An answer still on its way for the last one goes
+    // to that one's own library row.
+    session = { ...freshSession(), context: $('context-input').value, image: img, image_sha256: sha };
     $('preview-img').src = img.dataUrl;
     $('preview-wrap').hidden = false;
     $('identify-btn').disabled = false;
@@ -267,38 +346,43 @@ async function handleFile(file) {
 
 async function onIdentify() {
   if (!session.image) return;
-  showLoading('Examining the rock…');
+  const run = session;
+  const pass = ++run.pass;
+  $('screen-capture').querySelectorAll('.error-box').forEach((n) => n.remove());
+  const waiting = goLoading('Examining the rock…');
   try {
     const data = await getCandidates({
-      base64: session.image.base64,
-      mimeType: session.image.mimeType,
-      userContext: session.context,
+      base64: run.image.base64,
+      mimeType: run.image.mimeType,
+      userContext: run.context,
     });
-    session.call1_response = data;
+    if (run.pass !== pass) return; // asked again about this photo meanwhile
+    run.call1_response = data;
+    run.answers = []; // from an earlier pass over the same photo
+    run.call2_response = null;
 
     if (!data.is_identifiable_rock || !data.candidates?.length) {
+      if (!waiting()) return;
       $('notrock-msg').textContent =
         data.image_quality_feedback || "That doesn't look like a single natural rock.";
-      show('screen-notrock');
+      go('screen-notrock');
       return;
     }
-    ui.renderCandidates($('candidates-out'), data);
     // Kept from here on, so abandoning the diagnostics doesn't lose the photo
     // and the candidates that came back with it.
-    await saveToLibrary();
-    show('screen-candidates');
+    await saveToLibrary(run);
+    if (run === session) ui.renderCandidates($('candidates-out'), data);
+    if (waiting()) go('screen-candidates');
+    else libraryChanged(); // Back was pressed: the answer is in the library
   } catch (err) {
-    handleApiError(err, onIdentify);
+    if (waiting()) handleApiError(err, onIdentify);
   }
 }
 
 // --- 3. Candidates -----------------------------------------------------------
 function wireCandidates() {
   $('start-diagnostics-btn').addEventListener('click', () => {
-    session._qIndex = 0;
-    session.answers = [];
-    renderCurrentQuestion();
-    show('screen-diagnostics');
+    goQuestion(0);
   });
   $('candidates-retake-btn').addEventListener('click', backToCapture);
   $('notrock-retake-btn').addEventListener('click', backToCapture);
@@ -313,41 +397,54 @@ function questions() {
   return session.call1_response?.questions || [];
 }
 
-function renderCurrentQuestion() {
+function goQuestion(index) {
+  if (index < questions().length) go('screen-diagnostics', { q: index });
+  else finishDiagnostics();
+}
+
+// Back to a question drops its answer and the ones after it, to give again.
+function renderQuestionAt(index) {
   const qs = questions();
-  const q = qs[session._qIndex];
-  if (!q) return finishDiagnostics();
+  const q = qs[index];
+  session.answers = session.answers.slice(0, index);
   ui.renderQuestion($('question-out'), {
     question: q,
-    index: session._qIndex,
+    index,
     total: qs.length,
     onAnswer: (answer) => {
       session.answers.push({ id: q.id, question: q.text, answer });
-      session._qIndex += 1;
-      saveToLibrary(); // keep the answers even if the run is abandoned here
-      if (session._qIndex >= qs.length) finishDiagnostics();
-      else renderCurrentQuestion();
+      // Keep the answers even if the run is abandoned here. With a verdict
+      // already saved, wait for the new one, so the row's two halves match.
+      if (!session.call2_response) saveToLibrary();
+      goQuestion(index + 1);
     },
   });
 }
 
 async function finishDiagnostics() {
-  showLoading('Weighing your answers…');
+  const run = session;
+  const pass = ++run.pass;
+  const { answers } = run; // Back to a question starts a new list, so this one stands
+  const waiting = goLoading('Weighing your answers…');
   try {
     const data = await getVerdict({
-      base64: session.image.base64,
-      mimeType: session.image.mimeType,
-      candidates: session.call1_response.candidates,
-      answers: session.answers,
-      userContext: session.context,
+      base64: run.image.base64,
+      mimeType: run.image.mimeType,
+      candidates: run.call1_response.candidates,
+      answers,
+      userContext: run.context,
     });
-    session.call2_response = data;
-    ui.renderVerdict($('verdict-out'), data);
-    await saveToLibrary(); // fold the answers and the verdict into the row
-    renderSaveState();
-    show('screen-verdict');
+    if (run.pass !== pass) return; // asked again meanwhile
+    run.call2_response = data;
+    await saveToLibrary(run, answers); // fold the answers and the verdict into the row
+    if (run === session) {
+      ui.renderVerdict($('verdict-out'), data);
+      renderSaveState();
+    }
+    if (waiting()) go('screen-verdict');
+    else libraryChanged(); // Back was pressed: the answer is in the library
   } catch (err) {
-    handleApiError(err, finishDiagnostics);
+    if (waiting()) handleApiError(err, finishDiagnostics);
   }
 }
 
@@ -364,7 +461,7 @@ function wireVerdict() {
   $('restart-btn').addEventListener('click', () => {
     session = freshSession();
     resetCaptureUi();
-    show('screen-capture');
+    go('screen-capture');
   });
 }
 
@@ -374,12 +471,12 @@ function wireVerdict() {
 // screen, so a failure only marks the session unsaved.
 let librarySaveFailed = false;
 let removeAsk = null; // the question behind "Don't keep this one"
-async function saveToLibrary() {
+async function saveToLibrary(run = session, answers = run.answers) {
   // Nothing to keep until the model has actually identified something.
-  if (!session?.call1_response?.candidates?.length) return;
+  if (!run.call1_response?.candidates?.length) return;
   try {
-    const entry = specimenFromSession(session);
-    session.id = entry.id; // first save fixes the id; later ones update it
+    const entry = specimenFromSession({ ...run, answers });
+    run.id = entry.id; // first save fixes the id; later ones update it
     await saveSpecimen(entry);
     librarySaveFailed = false;
   } catch {
@@ -444,28 +541,42 @@ function downloadSession(src) {
   a.href = url;
   a.download = `rockid-session-${(src.timestamp || 'export').replace(/[:.]/g, '-')}.json`;
   a.click();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 10_000); // some browsers are still reading it
 }
 
 // --- 6. Library --------------------------------------------------------------
 function wireLibrary() {
-  $('library-back-btn').addEventListener('click', openLibrary);
+  $('library-back-btn').addEventListener('click', upToLibrary);
 }
 
-async function openLibrary() {
+// From a specimen: the same as Back when the library is the page before.
+function upToLibrary() {
+  if (here.fromLibrary) history.back();
+  else go('screen-library', {}, { replace: true });
+}
+
+// An answer landed in the library after Back: show it if the library is open.
+function libraryChanged() {
+  if (here.screen === 'screen-library') renderLibrary();
+}
+
+async function renderLibrary() {
   let specimens = [];
   try {
     specimens = await listSpecimens();
   } catch {
     /* IndexedDB unavailable (e.g. private mode) — show empty state */
   }
-  ui.renderLibrary($('library-out'), specimens, { onOpen: openSpecimen, onIdentify: goHome });
-  show('screen-library');
+  ui.renderLibrary($('library-out'), specimens, {
+    onOpen: (id) => go('screen-library-detail', { id, fromLibrary: true }),
+    onIdentify: goHome,
+  });
 }
 
-async function openSpecimen(id) {
-  const s = await getSpecimen(id);
-  if (!s) return openLibrary();
+// False when there is no such specimen (or no storage to look in).
+async function renderSpecimen(id) {
+  const s = await getSpecimen(id).catch(() => null);
+  if (!s) return false;
   ui.renderSpecimenDetail($('library-detail-out'), s, {
     onExport: (spec) => downloadSession(spec),
     onRedo: (spec) => redoSpecimen(spec),
@@ -475,10 +586,14 @@ async function openSpecimen(id) {
     },
     onDelete: async (delId) => {
       await deleteSpecimen(delId);
-      openLibrary();
+      if (session.id === delId) { // an answer still on its way would bring it back
+        session.id = null;
+        session.pass += 1;
+      }
+      upToLibrary();
     },
   });
-  show('screen-library-detail');
+  return true;
 }
 
 // Re-run the identification for a saved specimen: load its photo + note into a
@@ -492,12 +607,18 @@ async function redoSpecimen(s) {
   session.image = image;
   session.image_sha256 = s.image_sha256 || null;
   session.context = s.context || '';
+  // Back, or a retake, returns to a page showing this photo.
+  resetCaptureUi();
+  $('preview-img').src = image.dataUrl;
+  $('preview-wrap').hidden = false;
+  $('context-input').value = session.context;
+  $('identify-btn').disabled = false;
   await onIdentify();
 }
 
 // --- Shared helpers ----------------------------------------------------------
 function backToCapture() {
-  show('screen-capture');
+  go('screen-capture');
 }
 
 function resetCaptureUi() {
@@ -523,7 +644,7 @@ function handleApiError(err, retry) {
   const actions = ui.el('div', { class: 'row' });
   if (e.kind === 'key') {
     actions.append(
-      ui.el('button', { class: 'primary-btn', type: 'button', text: 'Open Settings', onclick: () => { renderSetup(); show('screen-setup'); } })
+      ui.el('button', { class: 'primary-btn', type: 'button', text: 'Open Settings', onclick: () => go('screen-setup') })
     );
   }
   if (e.kind !== 'key') {
@@ -543,7 +664,8 @@ function resetErrorHost(host) {
   // Drop any prior error box, then show capture with the error on top.
   cap.querySelectorAll('.error-box').forEach((n) => n.remove());
   cap.prepend(host);
-  show('screen-capture');
+  go('screen-capture');
 }
 
 boot();
+window.appStarted = true; // index.html says so when this is never reached

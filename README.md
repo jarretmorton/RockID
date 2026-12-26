@@ -120,6 +120,10 @@ available in the EEA, UK, or Switzerland**.
   `IndexedDB`, on your device only, and are never uploaded to us. Delete any of
   them from the library at any time, or tap **Don't keep this one** on a result
   to remove it immediately.
+- **Settings → Library backup** saves every specimen, photos included, to one
+  file. The file is not encrypted, and it never holds your key. **Restore from
+  backup** adds the specimens that aren't on this device, after asking, and
+  leaves the rest alone, so the same file also moves a library to another device.
 - The JSON session export contains a SHA-256 **hash** of the image, not the
   image itself.
 
@@ -144,6 +148,7 @@ styles.css          field-guide mineral-tone styling, mobile-first
 js/main.js          app state machine and flow control
 js/api.js           RockID's two Gemini calls, downscale, MOCK_MODE
 js/gemini.js        Gemini client shared with DinnerCart and Addonaut: key, model, errors, Test
+js/backup.js        Settings → Library backup, shared with DinnerCart and Addonaut
 js/prompts.js       ALL prompts + schemas + PROMPT_VERSION  (edit here)
 js/storage.js       asks the browser to keep stored data
 js/theme.js         Settings → Appearance: Light (the default), Dark or System, kept per device

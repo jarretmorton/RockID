@@ -21,6 +21,7 @@ import {
   readSetupLink,
   mountSettings,
 } from './gemini.js';
+import { deviceLibrary, mountBackup } from './backup.js';
 import { requestPersistence } from './storage.js';
 import { PROMPT_VERSION } from './prompts.js';
 import {
@@ -37,7 +38,7 @@ import { mountTheme } from './theme.js';
 const $ = (id) => document.getElementById(id);
 
 // App version — single source of truth, shown in the header. Bump on release.
-export const APP_VERSION = '0.12.3';
+export const APP_VERSION = '0.13.0';
 
 // The key is shared with DinnerCart and Addonaut (gemini.js).
 const hasApiKey = () => Boolean(loadKey('rockid'));
@@ -147,8 +148,10 @@ function wireHeader() {
 // The Gemini section is built by gemini.js, the same block as in DinnerCart and
 // Addonaut. Start shows once a key exists (or in mock mode).
 let geminiSettings;
+let backupSettings;
 function renderSetup() {
   geminiSettings.refresh();
+  backupSettings.refresh();
   $('setup-continue-btn').hidden = !(hasApiKey() || MOCK_MODE);
 }
 
@@ -172,6 +175,23 @@ function wireSetup() {
     },
     mock: MOCK_MODE ? 'Mock mode is on (?mock=1): no request sent.' : '',
     onChange: renderSetup,
+  });
+  // Library backup: every specimen, photos included, in one file.
+  backupSettings = mountBackup($('backup-settings'), {
+    app: 'rockid',
+    cls: {
+      section: 'backup-block', heading: 'gemini-head', intro: 'lede', row: 'row', save: 'primary-btn', go: 'secondary-btn',
+      quiet: 'secondary-btn', confirm: 'confirm-box', message: 'key-message', hint: 'model-current',
+    },
+    intro: 'Back up and restore every specimen, photos included, with one file.',
+    ...deviceLibrary({
+      key: 'specimens',
+      noun: 'specimen',
+      list: listSpecimens,
+      save: saveSpecimen,
+      valid: (s) => typeof s.timestamp === 'string'
+        && (s.image_data_url == null || /^data:image\//.test(s.image_data_url)),
+    }),
   });
   $('setup-continue-btn').addEventListener('click', () => show('screen-capture'));
 }

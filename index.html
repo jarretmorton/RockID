@@ -41,7 +41,7 @@
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=0.12.3" />
+  <link rel="stylesheet" href="styles.css?v=0.13.0" />
 </head>
 <body>
   <header class="app-header">
@@ -92,6 +92,10 @@
 
       <button id="setup-continue-btn" class="primary-btn" type="button" hidden>Start</button>
 
+      <!-- Library backup is built by backup.js (mountBackup), the same in
+           DinnerCart, Rock ID and Addonaut. -->
+      <div id="backup-settings"></div>
+
       <!-- About is always last in Settings, folded. -->
       <details class="fine-print about">
         <summary>About</summary>
@@ -102,6 +106,7 @@
           <li>On the free tier, Google may use your inputs to improve its products.</li>
           <li>The free tier isn't available in the EEA, UK, or Switzerland.</li>
           <li>Every rock you identify is saved to your library automatically — the photo included — so a session is never lost by closing the tab. Saved specimens live in this browser's storage on your device and are never uploaded to us. Delete any of them from the library, or tap "Don't keep this one" on a result.</li>
+          <li>A library backup is a file you save yourself. It holds your specimens with their photos, and never your key.</li>
           <li>Your key never leaves this device except in the request header to Google.</li>
         </ul>
       </details>
@@ -197,6 +202,6 @@
 
   </main>
 
-  <script type="module" src="js/main.js?v=0.12.3"></script>
+  <script type="module" src="js/main.js?v=0.13.0"></script>
 </body>
 </html>

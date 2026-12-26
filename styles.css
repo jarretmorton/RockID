@@ -243,7 +243,7 @@ code { background: var(--panel); padding: 1px 5px; border-radius: 4px; font-size
 .fine-print ul, .tips ul { color: var(--ink-2); font-size: var(--fs-md); margin-top: 0; }
 /* Settings: Appearance. */
 .theme-picker { display: flex; margin: 0 0 8px; border: 2px solid var(--rule); border-radius: var(--radius); background: var(--card); }
-.theme-picker button { position: relative; flex: 1; min-height: var(--btn-md); font-size: var(--fs-md); border: 0; background: none; color: var(--ink); font-weight: 600; cursor: pointer; }
+.theme-picker button { position: relative; flex: 1; min-height: var(--btn-md); font-size: var(--fs-md); border: 0; background: none; color: var(--ink); font-weight: 700; cursor: pointer; }
 .theme-picker button + button { border-left: 2px solid var(--rule); }
 .theme-picker button:first-child { border-radius: 10px 0 0 10px; }
 .theme-picker button:last-child { border-radius: 0 10px 10px 0; }
@@ -377,13 +377,14 @@ code { background: var(--panel); padding: 1px 5px; border-radius: 4px; font-size
 .test-results summary { cursor: pointer; padding: 11px 0; }
 .test-results code { white-space: pre-wrap; word-break: break-word; font-size: var(--fs-sm); }
 .advanced { margin-top: 20px; }
-.advanced summary { cursor: pointer; font-weight: 600; font-size: var(--fs-md); padding: 11px 0; }
+.advanced summary { cursor: pointer; font-weight: 700; font-size: var(--fs-md); padding: 11px 0; }
 .raw-debug pre { white-space: pre-wrap; word-break: break-word; background: var(--slate); color: var(--sand); padding: 12px; border-radius: 8px; max-height: 40vh; overflow: auto; font-size: var(--fs-sm); }
 
 /* ---- Library ---- */
 .empty { text-align: center; color: var(--ink-2); font-size: var(--fs-md); padding: 32px 12px; }
 .empty-icon .icon { width: 40px; height: 40px; color: var(--dim); }
 .empty .primary-btn { width: auto; margin: 0 auto; padding: 3px 22px; }
+.advanced select + p { margin-top: 8px; }
 .lib-grid {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 14px; margin-top: 8px;

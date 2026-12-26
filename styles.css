@@ -222,7 +222,7 @@ code { background: var(--panel); padding: 1px 5px; border-radius: 4px; font-size
 .theme-picker button + button { border-left: 2px solid var(--rule); }
 .theme-picker button[aria-pressed="true"] { background: var(--iron); color: var(--quartz); font-weight: 700; }
 .theme-picker button:focus-visible { outline-offset: -4px; }
-#gemini-settings { margin-top: 28px; }
+#gemini-settings { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--rule); }
 .about { margin-top: 28px; border-top: 1px solid var(--rule); }
 .about summary { padding: 14px 0; font-size: 1.25rem; font-weight: 700; }
 .about h2 { margin: 16px 0 0; font-size: 1rem; }

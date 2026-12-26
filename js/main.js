@@ -37,7 +37,7 @@ import { mountTheme } from './theme.js';
 const $ = (id) => document.getElementById(id);
 
 // App version — single source of truth, shown in the header. Bump on release.
-export const APP_VERSION = '0.12.1';
+export const APP_VERSION = '0.12.2';
 
 // The key is shared with DinnerCart and Addonaut (gemini.js).
 const hasApiKey = () => Boolean(loadKey('rockid'));
@@ -145,7 +145,7 @@ function wireHeader() {
 
 // --- 1. Setup / Settings -----------------------------------------------------
 // The Gemini section is built by gemini.js, the same block as in DinnerCart and
-// Addonaut. "Start identifying" shows once a key exists (or in mock mode).
+// Addonaut. Start shows once a key exists (or in mock mode).
 let geminiSettings;
 function renderSetup() {
   geminiSettings.refresh();

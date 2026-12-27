@@ -41,7 +41,7 @@
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=0.17.1" />
+  <link rel="stylesheet" href="styles.css?v=0.18.0" />
   <script>
     // The scripts main.js loads get the same ?v= as the stylesheet above, so an
     // update never runs new files beside cached old ones (GitHub Pages lets a
@@ -67,7 +67,7 @@
         #app, so the wordmark and the gear line up with the content below. -->
    <div class="header-inner">
     <div class="header-left">
-      <!-- The icon, name and version are one button: a tap reloads the app, so a
+      <!-- The icon, name, version and tagline are one button: a tap reloads the app, so a
            new version arrives without closing it (Identify is the way home). -->
       <button id="brand-btn" class="brand-btn" type="button" title="Reload">
         <!--
@@ -78,7 +78,9 @@
           edge disappears and the stone and brackets read as floating in the
           bar rather than pasted onto it. Using the token rather than a literal
           hex means it keeps matching if the header colour ever changes.
-        --><svg class="logo-mark" width="32" height="32" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect width="100" height="100" fill="var(--slate)"/><polygon points="25.30,55.90 33.88,37.70 50.52,28.08 67.16,38.48 74.70,55.12 63.52,72.80 38.30,74.10" fill="#ad5429"/><polygon points="33.88,37.70 50.52,28.08 55.20,50.44 38.56,54.60" fill="#f59d6a"/><polygon points="50.52,28.08 67.16,38.48 74.70,55.12 55.20,50.44" fill="#d96c3e"/><g stroke="var(--quartz)" stroke-width="9" fill="none"><path d="M13 30 V13 H30"/><path d="M70 13 H87 V30"/><path d="M87 70 V87 H70"/><path d="M30 87 H13 V70"/></g></svg><span class="brand-text"><span class="brand-name">RockID</span> <span id="app-version" class="version-tag"></span></span>
+          The viewBox leaves out the tile's margin, which can't be seen here, so
+          the brackets are as large as the other apps' icons.
+        --><svg class="logo-mark" width="36" height="36" viewBox="8.5 8.5 83 83" aria-hidden="true" focusable="false"><rect width="100" height="100" fill="var(--slate)"/><polygon points="25.30,55.90 33.88,37.70 50.52,28.08 67.16,38.48 74.70,55.12 63.52,72.80 38.30,74.10" fill="#ad5429"/><polygon points="33.88,37.70 50.52,28.08 55.20,50.44 38.56,54.60" fill="#f59d6a"/><polygon points="50.52,28.08 67.16,38.48 74.70,55.12 55.20,50.44" fill="#d96c3e"/><g stroke="var(--quartz)" stroke-width="9" fill="none"><path d="M13 30 V13 H30"/><path d="M70 13 H87 V30"/><path d="M87 70 V87 H70"/><path d="M30 87 H13 V70"/></g></svg><span class="brand-text"><span class="brand-line"><span class="brand-name">RockID</span> <span id="app-version" class="version-tag"></span></span><span class="brand-tagline">Identify rocks from images</span></span>
       </button>
     </div>
     <!-- Identify (the start) first, Settings always last. Icons only on a phone,
@@ -93,10 +95,6 @@
 
   <!-- Everything under the banner: with a mouse, this is what scrolls. -->
   <div id="page" tabindex="-1">
-  <!-- Tagline sits under the bar rather than inside it, so the sticky header
-       stays one compact row on a phone. Same anatomy as Addonaut. -->
-  <p id="app-tagline" class="app-tagline">Photograph a rock, get honest candidates and the field tests that tell them apart.</p>
-
   <main id="app">
 
     <!-- 1. KEY SETUP / SETTINGS -->
@@ -108,8 +106,6 @@
       <!-- The Gemini section is built by gemini.js (mountSettings), the same in
            DinnerCart, RockID and Addonaut. -->
       <div id="gemini-settings"></div>
-
-      <button id="setup-continue-btn" class="primary-btn" type="button" hidden>Start</button>
 
       <!-- Library backup is built by backup.js (mountBackup), the same in
            DinnerCart, RockID and Addonaut. -->
@@ -209,7 +205,6 @@
     <!-- LIBRARY -->
     <section id="screen-library" class="screen" hidden>
       <h1>Your library</h1>
-      <p class="lede">Specimens you've saved on this device. Photos stay in this browser — they're never uploaded.</p>
       <div id="library-out"></div>
     </section>
 
@@ -259,6 +254,6 @@
       window.addEventListener('load', function () { setTimeout(failed, 8000); });
     })();
   </script>
-  <script type="module" src="js/main.js?v=0.17.1"></script>
+  <script type="module" src="js/main.js?v=0.18.0"></script>
 </body>
 </html>

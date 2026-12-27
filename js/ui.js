@@ -199,14 +199,13 @@ function shortDate(iso) {
 }
 
 // Library grid. onOpen(id) fires when a specimen card is tapped, onIdentify
-// from Identify another, or the empty library's Identify a rock.
+// from the empty library's Identify a rock.
 export function renderLibrary(container, specimens, { onOpen, onIdentify }) {
   clear(container);
   if (!specimens.length) {
     container.append(
       el('div', { class: 'empty' }, [
-        el('p', { class: 'empty-icon' }, [icon('library')]),
-        el('p', { text: 'No specimens yet. Every rock you identify is kept here automatically — identify one and it will show up.' }),
+        el('p', { text: 'Nothing here yet. Every rock you identify is saved to this device automatically — identify one and it\'ll show up here.' }),
         el('button', { class: 'primary-btn big', type: 'button', text: 'Identify a rock', onclick: onIdentify }),
       ])
     );
@@ -227,12 +226,7 @@ export function renderLibrary(container, specimens, { onOpen, onIdentify }) {
     ]);
     grid.append(card);
   });
-  container.append(
-    grid,
-    el('div', { class: 'row' }, [
-      el('button', { class: 'secondary-btn', type: 'button', text: 'Identify another', onclick: onIdentify }),
-    ])
-  );
+  container.append(grid);
 }
 
 // Detail view for one saved specimen. Callbacks:

@@ -25,11 +25,11 @@
      write a new number: these are the only text, button and icon sizes, apart
      from the test answers, which stay large for use outdoors. */
   --fs-xs: 0.6875rem;      /* 11px: version, badges */
-  --fs-sm: 0.75rem;        /* 12px: small details */
+  --fs-sm: 0.75rem;        /* 12px: tagline, small details */
   --fs-md: 0.875rem;       /* 14px: buttons, fields, field names, help, messages */
   --fs-lg: 1rem;           /* 16px: reading text, card titles */
-  --fs-xl: 1.25rem;        /* 20px: app name, headings */
-  --fs-2xl: 1.5rem;        /* 24px: page titles */
+  --fs-xl: 1.25rem;        /* 20px: headings */
+  --fs-2xl: 1.5rem;        /* 24px: app name, page titles */
   --btn-md: 36px;          /* most buttons */
   --btn-lg: 44px;          /* fields, a button beside one, a screen's main action */
   --maxw: 640px;
@@ -118,23 +118,45 @@ body {
   justify-content: space-between;
   max-width: var(--maxw);
   margin: 0 auto;
-  padding: 12px 16px;
+  padding: 12px 16px 10px;
 }
 .header-left { display: flex; align-items: center; min-width: 0; }
-/* Icon, name and version are one button that reloads the app. */
+/* Icon, name, version and tagline are one button that reloads the app. The banner
+   is 58px tall, the same as HarkenJot's and DinnerCart's above their tabs, with
+   their icon and text sizes: the name's capitals start level with the icon's top
+   edge, and the tagline ends just above its bottom edge. Addonaut, AtomiTron and
+   AlphaBrick have the same banner; change the four together. */
 .brand-btn {
-  display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; max-width: 100%;
+  position: relative; display: flex; align-items: center; gap: 8px; height: 36px; padding: 0; max-width: 100%;
   background: none; border: none; cursor: pointer;
   color: var(--quartz); text-align: left; white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
 }
+.brand-btn::after { content: ''; position: absolute; inset: -4px 0; } /* taps up to 44px high */
 .logo-mark { flex: none; }
+.brand-text { display: flex; flex-direction: column; height: 100%; min-width: 0; }
 /* Name and version are one line of text, so they share a baseline. */
-.brand-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.brand-name { font-weight: 700; font-size: var(--fs-xl); }
+.brand-line { margin-top: -2px; font-size: var(--fs-2xl); line-height: 20px; }
+.brand-name { font-weight: 700; }
+.brand-tagline {
+  margin: auto 0 -2px; overflow-x: clip; text-overflow: ellipsis;
+  color: #b9bec4; font-size: var(--fs-sm); line-height: 16px;
+}
+/* Measured from the letters themselves, so every device's typeface lines up. */
+@supports (text-box: trim-both cap alphabetic) {
+  .brand-line, .brand-tagline { text-box: trim-both cap alphabetic; }
+  .brand-line { margin-top: 0; }
+  .brand-tagline { margin-bottom: 2px; }
+}
 /* Brighter than --stone, which was hard to read on slate. */
 .version-tag { color: #b9bec4; font-size: var(--fs-xs); letter-spacing: 0.02em; }
-.header-actions { display: flex; align-items: center; gap: 2px; }
+/* Narrower than its words need: the name sits alone in the middle of the icon. */
+@media (max-width: 372px) {
+  .brand-text { justify-content: center; }
+  .brand-line { font-size: var(--fs-xl); }
+  .brand-tagline { display: none; }
+}
+.header-actions { display: flex; align-items: center; gap: 2px; margin: -4px 0; } /* 44px buttons, centred on the 36px icon */
 /* Page buttons: line icons; the current page is a soft rust pill with a bold
    label, so it never relies on colour alone (aria-current says it too). */
 .nav-btn {
@@ -150,18 +172,11 @@ body {
   .nav-label { display: inline; }
   .nav-btn { padding: 0 14px; }
 }
-/* Held to the same column as #app and the header, so all three left edges line
-   up. Matches the tagline Addonaut shows under its own header row. */
-.app-tagline {
-  max-width: var(--maxw); margin: 0 auto; padding: 12px 16px 0;
-  color: var(--ink-2); font-size: var(--fs-md);
-}
-
 .model-current { margin: 0 0 8px; color: var(--ink-2); font-size: var(--fs-md); }
 .key-actions + .model-current { margin-top: 12px; }
 
 /* ---- Layout ---- */
-#app { max-width: var(--maxw); margin: 0 auto; padding: 20px 16px 64px; }
+#app { max-width: var(--maxw); margin: 0 auto; padding: 20px 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
 .screen { animation: fade 0.2s ease; }
 .screen-center { text-align: center; padding-top: 18vh; }
 h1 { font-size: var(--fs-2xl); margin: 0.2em 0 0.5em; letter-spacing: -0.01em; }
@@ -241,9 +256,11 @@ code { background: var(--panel); padding: 1px 5px; border-radius: 4px; font-size
 .fine-print, .tips, .q-why { margin-top: 20px; }
 .fine-print summary, .tips summary, .q-why summary { cursor: pointer; font-weight: 600; font-size: var(--fs-md); padding: 11px 0; }
 .fine-print ul, .tips ul { color: var(--ink-2); font-size: var(--fs-md); margin-top: 0; }
+/* Settings. Addonaut's page has the same spacing, part by part; change the two together. */
+#screen-setup h1 { margin: 6px 0 26px; line-height: 1.3; }
 /* Settings: Appearance. */
 .theme-picker { display: flex; margin: 0 0 8px; border: 2px solid var(--rule); border-radius: var(--radius); background: var(--card); }
-.theme-picker button { position: relative; flex: 1; min-height: var(--btn-md); font-size: var(--fs-md); border: 0; background: none; color: var(--ink); font-weight: 700; cursor: pointer; }
+.theme-picker button { position: relative; flex: 1; min-height: calc(var(--btn-md) - 4px); font-size: var(--fs-md); border: 0; background: none; color: var(--ink); font-weight: 700; cursor: pointer; }
 .theme-picker button + button { border-left: 2px solid var(--rule); }
 .theme-picker button:first-child { border-radius: 10px 0 0 10px; }
 .theme-picker button:last-child { border-radius: 0 10px 10px 0; }
@@ -251,22 +268,25 @@ code { background: var(--panel); padding: 1px 5px; border-radius: 4px; font-size
 .theme-picker button[aria-pressed="true"] { background: var(--iron); color: var(--quartz); font-weight: 700; }
 .theme-picker button:focus-visible { outline-offset: -4px; }
 #gemini-settings { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--rule); }
-/* Start is only as wide as its word, as in Addonaut. */
-#setup-continue-btn { width: auto; padding: 3px 22px; }
-#backup-settings { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--rule); }
+#backup-settings { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--rule); }
 .backup-row > .primary-btn, .backup-row > .secondary-btn { flex: 1 1 auto; width: auto; }
 /* The line under a row of buttons never touches them. */
 .backup-block > .backup-row, .gemini-link { margin-bottom: 10px; }
 .backup-block .confirm-box { margin-bottom: 16px; }
 .confirm-box .backup-row > button { flex: 1 1 0; }
-.about { margin-top: 28px; border-top: 1px solid var(--rule); }
-.about summary { padding: 14px 0; font-size: var(--fs-xl); font-weight: 700; }
+.about { margin-top: 20px; border-top: 1px solid var(--rule); }
+.about[open] { padding-bottom: 14px; }
+.about summary { padding: 14px 0; font-size: var(--fs-xl); line-height: 1.3; font-weight: 700; }
 .about h2 { margin: 16px 0 6px; font-size: var(--fs-lg); }
 .about p { margin: 0; font-size: var(--fs-md); }
 /* Settings → Gemini, built by gemini.js (mountSettings). */
-.gemini-head { margin: 0 0 8px; font-size: var(--fs-xl); }
+.gemini-head { margin: 0 0 8px; font-size: var(--fs-xl); line-height: 1.3; }
+.gemini-block .lede, .gemini-block > .model-current, .backup-block .lede { margin-bottom: 0; }
+.gemini-block > .gemini-row + .gemini-row > * { margin-top: 10px; }
 .gemini-block .key-mask { margin: 10px 0 8px; font-size: var(--fs-md); font-weight: 700; }
 .gemini-block .steps, .gemini-block .test-results { font-size: var(--fs-md); }
+.gemini-block .steps { margin: 8px 0 0; padding-left: 1.4em; }
+.gemini-block .steps li { margin: 4px 0; }
 .key-message { margin: 10px 0 12px; font-size: var(--fs-md); }
 .key-message:empty { display: none; }
 .gemini-row { flex-wrap: nowrap; }
@@ -376,14 +396,13 @@ code { background: var(--panel); padding: 1px 5px; border-radius: 4px; font-size
 .test-results details { margin: 2px 0 0 1.6em; color: var(--ink-2); }
 .test-results summary { cursor: pointer; padding: 11px 0; }
 .test-results code { white-space: pre-wrap; word-break: break-word; font-size: var(--fs-sm); }
-.advanced { margin-top: 20px; }
-.advanced summary { cursor: pointer; font-weight: 700; font-size: var(--fs-md); padding: 11px 0; }
+.advanced { margin-top: 16px; }
+.advanced summary { cursor: pointer; font-weight: 700; font-size: var(--fs-md); padding: 12px 0; }
 .raw-debug pre { white-space: pre-wrap; word-break: break-word; background: var(--slate); color: var(--sand); padding: 12px; border-radius: 8px; max-height: 40vh; overflow: auto; font-size: var(--fs-sm); }
 
 /* ---- Library ---- */
-.empty { text-align: center; color: var(--ink-2); font-size: var(--fs-md); padding: 32px 12px; }
-.empty-icon .icon { width: 40px; height: 40px; color: var(--dim); }
-.empty .primary-btn { width: auto; margin: 0 auto; padding: 3px 22px; }
+.empty p { margin: 0; color: var(--ink-2); font-size: var(--fs-md); }
+.empty .primary-btn { width: auto; padding: 3px 22px; }
 .advanced select + p { margin-top: 8px; }
 .lib-grid {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));

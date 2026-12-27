@@ -36,7 +36,7 @@ import { fillIcons } from './icons.js';
 const $ = (id) => document.getElementById(id);
 
 // App version — single source of truth, shown in the header. Bump on release.
-export const APP_VERSION = '0.17.1';
+export const APP_VERSION = '0.18.0';
 
 // The key is shared with DinnerCart and Addonaut (gemini.js).
 const hasApiKey = () => Boolean(loadKey('rockid'));
@@ -84,7 +84,6 @@ const scrolledTo = () => (scroller() === window ? window.scrollY : $('page').scr
 function show(screenId) {
   for (const id of SCREENS) $(id).hidden = id !== screenId;
   const page = PAGE_OF[screenId] || 'identify';
-  $('app-tagline').hidden = page === 'settings'; // Settings starts with its own title
   document.querySelectorAll('.nav-btn').forEach((b) => {
     if (b.dataset.page === page) b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
@@ -238,13 +237,12 @@ function wireHeader() {
 
 // --- 1. Setup / Settings -----------------------------------------------------
 // The Gemini section is built by gemini.js, the same block as in DinnerCart and
-// Addonaut. Start shows once a key exists (or in mock mode).
+// Addonaut.
 let geminiSettings;
 let backupSettings;
 function renderSetup() {
   geminiSettings.refresh();
   backupSettings.refresh();
-  $('setup-continue-btn').hidden = !(hasApiKey() || MOCK_MODE);
 }
 
 function wireSetup() {
@@ -285,7 +283,6 @@ function wireSetup() {
         && (s.image_data_url == null || /^data:image\//.test(s.image_data_url)),
     }),
   });
-  $('setup-continue-btn').addEventListener('click', backToCapture);
 }
 
 // --- 2. Capture --------------------------------------------------------------

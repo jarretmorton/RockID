@@ -1,24 +1,28 @@
 # RockID
 
-<img width="512" height="512" alt="rockidicon512" src="https://github.com/user-attachments/assets/e5900b52-9abe-43ba-ab78-10ecb8002994" style="width: 15%;"/>
+<img width="120" height="120" alt="RockID icon" src="icon.svg"/>
 
-A static, mobile-first web app that identifies rocks from a photo using the
-Gemini vision API — and is **honest about uncertainty**. Photo-only rock ID is
-unreliable, so instead of faking confidence, RockID returns the top candidates,
-then walks you through real physical diagnostic tests (vinegar fizz, glass
-scratch, streak, magnetism…) to narrow it down the way a geologist would.
+**Identify rocks from images**
 
 **[Open RockID →](https://jarretmorton.github.io/RockID/)** It runs in your browser,
-with your own free Gemini API key (see below).
+with your own free Gemini API key ([how to get one](#getting-a-free-gemini-api-key)).
 
-<img width="1080" height="1816" alt="image" src="https://github.com/user-attachments/assets/26192064-739a-4b68-ae7d-d3a63a2f1e49" style="width: 30%;"/>
-<br><br>
+RockID identifies rocks from a photo using the Gemini vision API, and is
+**honest about uncertainty**. Photo-only rock ID is unreliable, so instead of
+faking confidence, RockID returns the top candidates, then walks you through
+real physical diagnostic tests (vinegar fizz, glass scratch, streak,
+magnetism…) to narrow it down the way a geologist would.
 
-**Bring your own key (BYOK).** The app runs entirely in your browser. You supply
-your own free Gemini API key; it's stored only on your device and sent straight
-to Google — never to any server of ours.
+<p>
+  <img width="200" alt="Top candidates for a photo of a dark rock: basalt, gabbro and andesite, each with a confidence and the reasons" src="docs/screenshots/candidates.png"/>
+  <img width="200" alt="A test: can you see individual crystals with a hand lens, with the answers as buttons" src="docs/screenshots/test.png"/>
+  <img width="200" alt="Best identification: basalt, 72% likely, with the runner-up and a way to confirm it yourself" src="docs/screenshots/verdict.png"/>
+  <img width="200" alt="Your library: five identified rocks, each with its photo, confidence and date" src="docs/screenshots/library.png"/>
+</p>
 
-## The flow
+<sub>Sample results; the rocks are illustrations standing in for photos.</sub>
+
+## How it works
 
 photograph rock → top-3 candidates with reasoning → answer a few diagnostic
 questions → final verdict with confidence, a runner-up, and one confirming test →
@@ -26,13 +30,59 @@ optionally download the session as JSON.
 
 Every identification is saved to your **library** (the shelf button in the header) automatically,
 from the moment candidates come back — so an abandoned run keeps its photo and
-its answers, and nothing is lost by closing the tab. See Privacy below for what
-that means, and how to remove one.
+its answers, and nothing is lost by closing the tab. See [Data and backup](#data-and-backup)
+for what that means, and how to remove one.
 
 **Back** (the phone's button or the browser's) goes to the page before, one test
 at a time during the questions. Going back while the AI is working stops waiting
 for it; an answer that still arrives goes to your library. Settings, the library
 and each specimen have their own address, so a reload stays there.
+
+**Settings** (the gear) holds Appearance (Light, Dark or System), the Gemini key and
+model, Library backup and About.
+
+## Add to your Home Screen
+
+- **iPhone or iPad (Safari):** Share → **Add to Home Screen**
+- **Android (Chrome or Edge):** ⋮ → **Add to Home screen**, or **Install app**
+
+It needs an internet connection, even when installed. On an iPhone or iPad the installed app may
+keep its own storage, so it may need its own key. Use a setup link (see
+[Gemini](#gemini-the-key-and-the-model)) or paste it again.
+
+## Getting a free Gemini API key
+
+1. Go to <https://aistudio.google.com/apikey> and sign in with Google.
+2. Click **Create API key**.
+3. Copy the key (it starts with `AIza` or `AQ.`) and paste it into **Settings** (the gear), then tap
+   **Save key**.
+
+The free tier has daily quotas that reset at midnight Pacific, and is **not
+available in the EEA, UK, or Switzerland**.
+
+## Data and backup
+
+**Bring your own key (BYOK).** The app runs entirely in your browser. You supply
+your own free Gemini API key; it's stored only on your device and sent straight
+to Google, never to any server of ours.
+
+- Your API key lives only in `localStorage` (shared with DinnerCart and Addonaut
+  on the same site) and is sent **only** via the
+  `x-goog-api-key` request header — never as a URL parameter, never logged.
+- Photos are sent directly from your browser to Google, and are **also kept on
+  this device**: every identification is saved to the library automatically —
+  photo included — as soon as the model returns candidates, so a session is
+  never lost by closing the tab. Saved specimens live in this browser's
+  `IndexedDB`, on your device only, and are never uploaded to us. Delete any of
+  them from the library at any time, or tap **Don't keep this one** on a result
+  to remove it immediately.
+- **Settings → Library backup** saves every specimen, photos included, to one
+  file. The file is not encrypted, and it never holds your key. **Restore from
+  backup** puts the library back exactly as it was in the file: it says what
+  comes back, what changes and what is deleted, asks, then does all of it or
+  none. The same file also moves a library to another device.
+- The JSON session export contains a SHA-256 **hash** of the image, not the
+  image itself.
 
 ## Local development
 
@@ -111,48 +161,6 @@ DinnerCart and Addonaut. Change it in one repo, then copy it to the other two.
   are under **Details**. A per-minute limit or an overloaded server is waited
   out and retried.
 
-## Getting a free Gemini API key
-
-1. Go to <https://aistudio.google.com/> and sign in with Google.
-2. Click **Get API key → Create API key**.
-3. Copy the key (it starts with `AIza` or `AQ.`) and paste it into RockID's setup screen.
-
-The free tier has daily quotas that reset at midnight Pacific, and is **not
-available in the EEA, UK, or Switzerland**.
-
-## Privacy & security
-
-- Your API key lives only in `localStorage` (shared with DinnerCart and Addonaut
-  on the same site) and is sent **only** via the
-  `x-goog-api-key` request header — never as a URL parameter, never logged.
-- Photos are sent directly from your browser to Google, and are **also kept on
-  this device**: every identification is saved to the library automatically —
-  photo included — as soon as the model returns candidates, so a session is
-  never lost by closing the tab. Saved specimens live in this browser's
-  `IndexedDB`, on your device only, and are never uploaded to us. Delete any of
-  them from the library at any time, or tap **Don't keep this one** on a result
-  to remove it immediately.
-- **Settings → Library backup** saves every specimen, photos included, to one
-  file. The file is not encrypted, and it never holds your key. **Restore from
-  backup** puts the library back exactly as it was in the file: it says what
-  comes back, what changes and what is deleted, asks, then does all of it or
-  none. The same file also moves a library to another device.
-- The JSON session export contains a SHA-256 **hash** of the image, not the
-  image itself.
-
-## Deploy to GitHub Pages
-
-No build step — just publish the files.
-
-1. Push this folder to a GitHub repo.
-2. Repo **Settings → Pages**.
-3. Under **Build and deployment**, set **Source: Deploy from a branch**, pick
-   your branch (e.g. `main`) and folder `/ (root)`, and save.
-4. Your app will be live at `https://<user>.github.io/<repo>/` in a minute or two.
-
-If you deploy from a subfolder of a larger repo, either set Pages to serve that
-folder or move these files to the repo root, since all asset paths are relative.
-
 ## Project structure
 
 ```
@@ -185,9 +193,26 @@ ground until its furthest ink is 0.355 of the width from the centre, inside
 Android's safe circle of 0.40. After changing `icon.svg`, regenerate them with
 `node scripts/android-icons.mjs` (needs Playwright).
 
-## Non-goals (v0)
+## Deploy to GitHub Pages
 
-No accounts, no server, no remote database, no offline/PWA, no custom
+No build step — just publish the files.
+
+1. Push this folder to a GitHub repo.
+2. Repo **Settings → Pages**.
+3. Under **Build and deployment**, set **Source: Deploy from a branch**, pick
+   your branch (e.g. `main`) and folder `/ (root)`, and save.
+4. Your app will be live at `https://<user>.github.io/<repo>/` in a minute or two.
+
+If you deploy from a subfolder of a larger repo, either set Pages to serve that
+folder or move these files to the repo root, since all asset paths are relative.
+
+## Non-goals
+
+No accounts, no server, no remote database, no offline use, no custom
 classifier, no frameworks, no paid APIs. (Saved specimens live in a local,
-on-device library — see Privacy above.) The model's reasoning is the content —
+on-device library — see Data and backup above.) The model's reasoning is the content —
 this isn't a rock encyclopedia.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

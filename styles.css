@@ -450,8 +450,9 @@ code { background: var(--panel); padding: 1px 5px; border-radius: 4px; font-size
 @media (hover: hover) and (pointer: fine) {
   body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
   .app-header { flex-shrink: 0; }
-  /* The scrollbar's 8px come off the right, so the column stays under the banner's. */
-  #page { flex: 1; min-height: 0; overflow-y: scroll; padding-left: 8px; }
+  /* The scrollbar shows only when there is more to see. Its 8px are kept free on the
+     right either way, so the column stays under the banner's. */
+  #page { flex: 1; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; padding-left: 8px; }
   #page:focus { outline: none; }
   ::-webkit-scrollbar { width: 8px; height: 8px; }
   ::-webkit-scrollbar-track { background: var(--panel); }

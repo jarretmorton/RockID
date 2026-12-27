@@ -257,7 +257,7 @@ export function renderSpecimenDetail(container, s, { onDelete, onExport, onRedo,
   // Editable note. Always shown (even when empty) so a note can be added later.
   const noteField = el('textarea', {
     class: 'text-input', rows: '3',
-    placeholder: 'e.g., found on an Oregon beach, feels heavy for its size',
+    placeholder: 'Found on an Oregon beach, feels heavy for its size',
   });
   noteField.value = s.context || '';
   const noteStatus = el('div');

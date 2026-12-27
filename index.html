@@ -41,7 +41,7 @@
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=0.17.0" />
+  <link rel="stylesheet" href="styles.css?v=0.17.1" />
   <script>
     // The scripts main.js loads get the same ?v= as the stylesheet above, so an
     // update never runs new files beside cached old ones (GitHub Pages lets a
@@ -104,7 +104,7 @@
       <h1>Settings</h1>
       <h2 id="appearance-title" class="gemini-head">Appearance</h2>
       <div id="theme-picker" class="theme-picker" role="group" aria-labelledby="appearance-title"></div>
-      <p class="model-current">System follows this device’s light or dark setting.</p>
+      <p class="model-current">System follows this device’s setting.</p>
       <!-- The Gemini section is built by gemini.js (mountSettings), the same in
            DinnerCart, RockID and Addonaut. -->
       <div id="gemini-settings"></div>
@@ -149,7 +149,7 @@
 
       <label for="context-input" class="field-label">Add context (optional)</label>
       <textarea id="context-input" class="text-input" rows="2"
-        placeholder="e.g., found on an Oregon beach, feels heavy for its size"></textarea>
+        placeholder="Found on an Oregon beach, feels heavy for its size"></textarea>
 
       <details class="tips">
         <summary>Tips for a good photo</summary>
@@ -259,6 +259,6 @@
       window.addEventListener('load', function () { setTimeout(failed, 8000); });
     })();
   </script>
-  <script type="module" src="js/main.js?v=0.17.0"></script>
+  <script type="module" src="js/main.js?v=0.17.1"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 {
   "name": "RockID",
   "short_name": "RockID",
-  "description": "Photograph a rock, get honest candidates and the field tests that tell them apart.",
+  "description": "Identify rocks from images",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

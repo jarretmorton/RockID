@@ -131,6 +131,8 @@ body {
   background: none; border: none; cursor: pointer;
   color: var(--quartz); text-align: left; white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
+  /* Part of the mark: its words must fit the 36px icon, so they don't grow with the browser's text size. */
+  --fs-2xl: 24px; --fs-xl: 20px; --fs-sm: 12px; --fs-xs: 11px;
 }
 .brand-btn::after { content: ''; position: absolute; inset: -4px 0; } /* taps up to 44px high */
 .logo-mark { flex: none; }

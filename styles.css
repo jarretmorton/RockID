@@ -444,16 +444,17 @@ code { background: var(--panel); padding: 1px 5px; border-radius: 4px; font-size
   * { animation: none !important; transition: none !important; }
 }
 
-/* With a mouse, only the page under the banner scrolls, with a slim scrollbar,
-   like the other apps. Phones keep the browser's own scrolling, so its address
-   bar still slides away. scroller() in main.js finds whichever one scrolls. */
+/* Only the page under the banner scrolls, on every device, like the other apps:
+   pulled past its end, it bounces and the banner stays still. */
+body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+.app-header { flex-shrink: 0; }
+#page { flex: 1; min-height: 0; overflow-y: auto; }
+#page:focus { outline: none; }
+/* With a mouse, a slim scrollbar. */
 @media (hover: hover) and (pointer: fine) {
-  body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
-  .app-header { flex-shrink: 0; }
   /* The scrollbar shows only when there is more to see. Its 8px are kept free on the
      right either way, so the column stays under the banner's. */
-  #page { flex: 1; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; padding-left: 8px; }
-  #page:focus { outline: none; }
+  #page { scrollbar-gutter: stable; padding-left: 8px; }
   ::-webkit-scrollbar { width: 8px; height: 8px; }
   ::-webkit-scrollbar-track { background: var(--panel); }
   ::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 4px; }

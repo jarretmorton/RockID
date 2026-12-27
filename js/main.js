@@ -36,7 +36,7 @@ import { fillIcons } from './icons.js';
 const $ = (id) => document.getElementById(id);
 
 // App version — single source of truth, shown in the header. Bump on release.
-export const APP_VERSION = '0.18.2';
+export const APP_VERSION = '0.18.3';
 
 // The key is shared with DinnerCart and Addonaut (gemini.js).
 const hasApiKey = () => Boolean(loadKey('rockid'));
@@ -77,9 +77,7 @@ const SCREENS = [
 // Which header button each screen belongs to; everything else is Identify.
 const PAGE_OF = { 'screen-setup': 'settings', 'screen-library': 'library', 'screen-library-detail': 'library' };
 
-// With a mouse only #page scrolls; on a phone the whole window does.
-const scroller = () => (getComputedStyle($('page')).overflowY === 'auto' ? $('page') : window);
-const scrolledTo = () => (scroller() === window ? window.scrollY : $('page').scrollTop);
+// Only #page scrolls, never the window, so the banner stays still.
 
 function show(screenId) {
   for (const id of SCREENS) $(id).hidden = id !== screenId;
@@ -88,9 +86,9 @@ function show(screenId) {
     if (b.dataset.page === page) b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
   });
-  scroller().scrollTo(0, 0);
+  $('page').scrollTo(0, 0);
   // So the arrow keys and Page Down work at once.
-  if (scroller() !== window && !$('page').contains(document.activeElement)) $('page').focus({ preventScroll: true });
+  if (!$('page').contains(document.activeElement)) $('page').focus({ preventScroll: true });
 }
 
 // --- Pages and the Back button ------------------------------------------------
@@ -138,7 +136,7 @@ function go(screen, extra = {}, { replace = false } = {}) {
     writeEntry('replaceState', entry);
   } else {
     entry.i = here.i + 1;
-    writeEntry('replaceState', { ...here, y: scrolledTo() }); // where to come back to
+    writeEntry('replaceState', { ...here, y: $('page').scrollTop }); // where to come back to
     writeEntry('pushState', entry);
   }
   here = entry;
@@ -156,7 +154,7 @@ async function draw(entry) {
   if (n !== drawing) return;
   if (entry.screen === 'screen-diagnostics') renderQuestionAt(entry.q);
   show(entry.screen);
-  scroller().scrollTo(0, entry.y || 0);
+  $('page').scrollTo(0, entry.y || 0);
 }
 
 function onPopState(e) {

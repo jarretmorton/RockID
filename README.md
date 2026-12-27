@@ -13,7 +13,14 @@ faking confidence, RockID returns the top candidates, then walks you through
 real physical diagnostic tests (vinegar fizz, glass scratch, streak,
 magnetism…) to narrow it down the way a geologist would.
 
-<img width="1080" height="1816" alt="image" src="https://github.com/user-attachments/assets/26192064-739a-4b68-ae7d-d3a63a2f1e49" style="width: 30%;"/>
+<p>
+  <img width="200" alt="Top candidates for a photo of a dark rock: basalt, gabbro and andesite, each with a confidence and the reasons" src="docs/screenshots/candidates.png"/>
+  <img width="200" alt="A test: can you see individual crystals with a hand lens, with the answers as buttons" src="docs/screenshots/test.png"/>
+  <img width="200" alt="Best identification: basalt, 72% likely, with the runner-up and a way to confirm it yourself" src="docs/screenshots/verdict.png"/>
+  <img width="200" alt="Your library: five identified rocks, each with its photo, confidence and date" src="docs/screenshots/library.png"/>
+</p>
+
+<sub>Sample results; the rocks are illustrations standing in for photos.</sub>
 
 ## How it works
 

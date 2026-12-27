@@ -448,7 +448,7 @@ code { background: var(--panel); padding: 1px 5px; border-radius: 4px; font-size
 
 /* Only the page under the banner scrolls, on every device, like the other apps:
    pulled past its end, it bounces and the banner stays still. */
-body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+body { display: flex; flex-direction: column; height: 100vh; height: 100svh; overflow: hidden; }
 .app-header { flex-shrink: 0; }
 #page { flex: 1; min-height: 0; overflow-y: auto; }
 #page:focus { outline: none; }

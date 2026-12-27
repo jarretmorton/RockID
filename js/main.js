@@ -36,7 +36,7 @@ import { fillIcons } from './icons.js';
 const $ = (id) => document.getElementById(id);
 
 // App version — single source of truth, shown in the header. Bump on release.
-export const APP_VERSION = '0.18.0';
+export const APP_VERSION = '0.18.1';
 
 // The key is shared with DinnerCart and Addonaut (gemini.js).
 const hasApiKey = () => Boolean(loadKey('rockid'));
@@ -78,7 +78,7 @@ const SCREENS = [
 const PAGE_OF = { 'screen-setup': 'settings', 'screen-library': 'library', 'screen-library-detail': 'library' };
 
 // With a mouse only #page scrolls; on a phone the whole window does.
-const scroller = () => (getComputedStyle($('page')).overflowY === 'scroll' ? $('page') : window);
+const scroller = () => (getComputedStyle($('page')).overflowY === 'auto' ? $('page') : window);
 const scrolledTo = () => (scroller() === window ? window.scrollY : $('page').scrollTop);
 
 function show(screenId) {

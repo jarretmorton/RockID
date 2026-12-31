@@ -36,7 +36,7 @@ import { fillIcons } from './icons.js';
 const $ = (id) => document.getElementById(id);
 
 // App version — single source of truth, shown in the header. Bump on release.
-export const APP_VERSION = '0.18.6';
+export const APP_VERSION = '0.18.7';
 
 // The key is shared with DinnerCart and Addonaut (gemini.js).
 const hasApiKey = () => Boolean(loadKey('rockid'));
@@ -637,12 +637,11 @@ function handleApiError(err, retry) {
   host.append(ui.statusLine(e.userMessage, 'err'));
 
   const actions = ui.el('div', { class: 'row' });
-  if (e.kind === 'key') {
+  if (e.settings) {
     actions.append(
       ui.el('button', { class: 'primary-btn', type: 'button', text: 'Open Settings', onclick: () => go('screen-setup') })
     );
-  }
-  if (e.kind !== 'key') {
+  } else {
     actions.append(ui.el('button', { class: 'primary-btn', type: 'button', text: 'Retry', onclick: retry }));
   }
   actions.append(ui.el('button', { class: 'secondary-btn', type: 'button', text: 'Back to photo', onclick: backToCapture }));

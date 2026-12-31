@@ -30,13 +30,14 @@ const JPEG_QUALITY = 0.85;
 // --- Error type --------------------------------------------------------------
 // Carries a user-facing message plus a `kind` the UI can branch on.
 export class ApiError extends Error {
-  constructor(kind, userMessage, detail) {
+  constructor(kind, userMessage, detail, settings = kind === 'key') {
     super(userMessage);
     this.name = 'ApiError';
     this.kind = kind; // 'key' | 'rate' | 'network' | 'parse' | 'server' | 'notrock'
     // detail: Google's own words, or the raw reply when it couldn't be read.
     this.userMessage = userMessage;
     this.detail = detail || null;
+    this.settings = settings; // Settings can fix it
   }
 }
 
@@ -96,7 +97,7 @@ async function generateContent(parts, schema) {
     return await createGemini({ apiKey: key, model: activeModel() }).json(parts, schema, { temperature: 0.2 });
   } catch (e) {
     if (!(e instanceof GeminiError)) throw new ApiError('server', 'Something went wrong talking to Gemini. Try again.', String(e?.message || e));
-    throw new ApiError(KIND[e.kind] || 'server', e.message, e.detail || null);
+    throw new ApiError(KIND[e.kind] || 'server', e.message, e.detail || null, e.settings);
   }
 }
 

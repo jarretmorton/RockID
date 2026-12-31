@@ -24,7 +24,7 @@
 // The storage, clipboard and Settings helpers touch the browser only when
 // called, so the rest runs in Node too (DinnerCart's tests and eval).
 
-export const SHARED_VERSION = 7;
+export const SHARED_VERSION = 8;
 
 export const API = 'https://generativelanguage.googleapis.com/v1beta/models';
 export const DEFAULT_MODEL = 'gemini-flash-lite-latest';
@@ -156,7 +156,9 @@ export class GeminiError extends Error {
   // kind: key | region | model | no-free | daily | limit | busy | network |
   // timeout | length | blocked | empty | json | error. status: the HTTP status,
   // or 'network' / 'timeout'. detail: what Google said, for a Details line.
-  constructor(message, { status = 0, kind = 'error', detail = '', resetAt = null, waitMs = 0 } = {}) {
+  // settings: Settings can fix it, so the app shows an Open Settings button with
+  // the message, and stays on the page.
+  constructor(message, { status = 0, kind = 'error', detail = '', resetAt = null, waitMs = 0, settings = ['key', 'region', 'model', 'no-free'].includes(kind) } = {}) {
     super(message);
     this.name = 'GeminiError';
     this.status = status;
@@ -164,6 +166,7 @@ export class GeminiError extends Error {
     this.detail = detail;
     this.resetAt = resetAt;
     this.waitMs = waitMs;
+    this.settings = settings;
   }
 }
 
@@ -205,7 +208,7 @@ export function explainError(status, data, model, { headers, now = Date.now() } 
     if (waitMs > SHORT_WAIT_MS || /PerDay|per day|daily/i.test(text)) {
       const resetMs = waitMs > SHORT_WAIT_MS ? waitMs : msUntilMidnightPacific(new Date(now));
       const other = model === DEFAULT_MODEL ? '' : ' The default model has its own, larger allowance (Settings, Advanced).';
-      return new GeminiError(`Gemini's free daily limit for ${model} is used up. It resets in ${waitText(resetMs)}.${other}`, opts('daily', { resetAt: now + resetMs }));
+      return new GeminiError(`Gemini's free daily limit for ${model} is used up. It resets in ${waitText(resetMs)}.${other}`, opts('daily', { resetAt: now + resetMs, settings: Boolean(other) }));
     }
     return new GeminiError('Gemini is getting too many requests from this key. Wait a minute and try again.', opts('limit', { waitMs }));
   }
